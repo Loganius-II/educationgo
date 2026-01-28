@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #000000;
+      margin: 0;
+      padding: 0;
+      color: white;
+    }
+
+    .messages-container {
+      max-width: 500px;
+      margin: auto;
+      padding-top: 20px;
+      margin-top: 20%;
+    }
+
+    .conversation {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background-color: rgb(0, 0, 0);
+      border-bottom: 1px solid #868686;
+      user-select: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+    }
+
+    .conversation:hover {
+      background-color: #141414;
+    }
+
+    .profile-pic {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin-right: 12px;
+      object-fit: cover;
+    }
+
+    .contact-info {
+      flex-grow: 1;
+    }
+
+    .contact-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .last-message {
+      font-size: 14px;
+      color: #777;
+      margin-top: 2px;
+    }
+
+    .top img.back-arrow {
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .contact {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: white;
+    }
+
+    .contact img {
+      height: 40px;
+      width: 40px;
+      border-radius: 50%;
+    }
+
+    .contact p {
+      margin: 4px 0 0;
+      font-size: small;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .new {
+      height: 28px;
+      width: 28px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      margin-right: 30px;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .new img {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+    }
+
+    .top {
+      width: 100%;
+      height: 90px;
+      position: fixed;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 16px;
+      backdrop-filter: blur(30px);
+      background-color: rgba(128, 128, 128, 0.2);
+      z-index: 10;
+    }
+
+    @media (max-width: 600px) {
+      .new {
+        height: 24px;
+        width: 24px;
+      }
+    }
+
+    /* POPUP STYLES */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 100vw;
+      background-color: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .popup {
+      background-color: #111;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+      max-width: 90%;
+      width: 400px;
+      animation: popupFade 0.3s ease-out;
+    }
+
+    @keyframes popupFade {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .popup h2 {
+      margin-top: 0;
+      color: #fff;
+      font-size: 20px;
+    }
+
+    .popup input {
+      width: 80%;
+      padding: 10px;
+      background: #1a1a1a;
+      border: 1px solid #444;
+      color: white;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .popup #submit {
+      margin-top: 16px;
+      width: 10%;
+      padding: 10px;
+      background-color: #007aff;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 1s;
+
+    }
+
+    .popup button:focus{
+      border-radius: 50px;
+    }
+
+
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 18px;
+      color: #aaa;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: white;
+    }
+
+    .swipe-container {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .conversation {
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s ease;
+    touch-action: pan-y;
+    background-color: black;
+  }
+
+  .delete-button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 80px;
+    background-color: #ff3b30;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    z-index: 0;
+    font-size: 14px;
+  }
+
+  .delete-button:hover{
+    cursor: pointer;
+  }
+
+  .conversation.swiped {
+    transform: translateX(-80px);
+  }
+  .enable{
+    background: none;
+    color: white;
+    border: none;
+  }
+  .enable:hover{
+    cursor: pointer;
+
+  }
+  </style>
+</head>
+<body>
+
+<div class="top">
+
+
+<a href="/"><img src="../static/iphone_arrow.png" class="back-arrow" alt="Back"></a>
+
+  <div class="contact">
+    <img src="../static/profile.png" alt="Profile">
+    <p>{{ username }}</p>
+  </div>
+
+  <button class="new" onclick="openPopup()">
+    <img src="https://img.icons8.com/?size=100&id=3220&format=png&color=007aff" alt="New" />
+  </button>
+</div>
+
+<div class="messages-container">
+  {% for key, value in contacts.items() %}
+<div class="swipe-container">
+  <div class="delete-button" onclick="deleteChat('{{ key }}')">Delete</div>
+  <div class="conversation" data-user="{{ key }}">
+    <img src="../static/profile.png" alt="Profile" class="profile-pic">
+    <div class="contact-info">
+      <div class="contact-name">{{ key }}</div>
+      <div class="last-message">{{ value }}</div>
+    </div>
+  </div>
+</div>
+
+  {% endfor %}
+</div>
+
+
+
+<!-- POPUP -->
+<div id="popupOverlay" class="popup-overlay">
+  <div class="popup">
+    <span class="close-btn" onclick="closePopup()">×</span>
+    <h2>Start a New Chat</h2>
+    <form action="{{url_for('new')}}" method="POST">
+      {{form.hidden_tag()}}
+      {{form.username(placeholder="Enter username...")}}
+      {{form.submit(value="+")}}
+    </form>
+  </div>
+</div>
+
+<script>
+  //notifications
+function askNotificationPermission() {
+  // Check if the browser supports notifications
+  if (!("Notification" in window)) {
+    console.log("This browser does not support notifications.");
+    return;
+  }
+  Notification.requestPermission().then((permission) => {
+    // set the button to shown or hidden, depending on what the user answers
+    notificationBtn.style.display = permission === "granted" ? "none" : "block";
+  });
+  const img = "../static/imessage.png";
+const text = `Notifications Enabled`;
+const notification = new Notification("iMessage", { body: text, icon: img });
+
+}
+
+
+
+
+  function openPopup() {
+    document.getElementById("popupOverlay").style.display = "flex";
+  }
+
+  function closePopup() {
+    document.getElementById("popupOverlay").style.display = "none";
+  }
+
+  let startX = 0;
+  let currentX = 0;
+  let isSwiping = false;
+  let swipeTriggered = false;
+  let holdTimer;
+
+  document.querySelectorAll('.conversation').forEach(convo => {
+    const container = convo.closest('.swipe-container');
+
+    // Touch Events (Mobile)
+    convo.addEventListener('touchstart', e => {
+      startX = e.touches[0].clientX;
+      isSwiping = true;
+      swipeTriggered = false; // Reset swipe state
+    });
+
+    convo.addEventListener('touchmove', e => {
+      if (!isSwiping) return;
+      currentX = e.touches[0].clientX;
+      const diff = currentX - startX;
+
+      if (diff < -30) {
+        convo.classList.add('swiped');
+        swipeTriggered = true;
+      }
+      if (diff > 30) {
+        convo.classList.remove('swiped');
+        swipeTriggered = false;
+      }
+    });
+
+    convo.addEventListener('touchend', () => {
+      isSwiping = false;
+    });
+
+    // Mouse Events (Desktop)
+    convo.addEventListener('mousedown', e => {
+      if (window.innerWidth <= 768) return; // Only on desktop
+      holdTimer = setTimeout(() => {
+        convo.classList.add('swiped');
+        swipeTriggered = true;
+      }, 700);
+    });
+
+    convo.addEventListener('mouseup', () => {
+      clearTimeout(holdTimer);
+    });
+
+    convo.addEventListener('mouseleave', () => {
+      clearTimeout(holdTimer);
+    });
+
+    // Handle clicks inside contact-info
+    const info = convo.querySelector('.contact-info');
+    info.addEventListener('click', () => {
+      if (!convo.classList.contains('swiped')) {
+        openChat(convo.dataset.user);
+      }
+    });
+  });
+
+  function openChat(username) {
+    if (!swipeTriggered) {
+      window.location.href = `/chat/${username}`;
+    }
+  }
+
+
+function deleteChat(username) {
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+  fetch(`/delete_chat/${username}`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrfToken
+    }
+  })
+  .then(response => {
+    if (response.ok) {
+      const container = document.querySelector(`.conversation[data-user="${username}"]`);
+      const deleteBtn = document.querySelector(`.delete-button[onclick="deleteChat('${username}')"]`);
+      if (container) container.remove();
+      if (deleteBtn) deleteBtn.remove();
+    } else {
+      console.error("Failed to delete chat:", response.status);
+    }
+  })
+  .catch(error => {
+    console.error("Network error:", error);
+  });
+}
+
+</script>
+
+
+</body>
+</html>

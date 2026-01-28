@@ -3,7 +3,7 @@
 }
 
 html {
-  
+
   background-image: (45deg, red, rgb(0, 0, 0));
   color: #ffffff;
   font-family: Inter sans-serif;
@@ -110,8 +110,8 @@ div.item {
   align-content: center;
   transition-duration: 500ms;
   z-index: 1;
-  
-  
+
+
 }
 
 .contact h1 {
@@ -177,7 +177,7 @@ body {
 div.item {
   animation: slideIn 1s ease-out forwards;
 }
-/* Add this to your existing CSS */
+
 
 @keyframes bounceIn {
   0% {

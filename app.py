@@ -1,40 +1,155 @@
-from flask import Flask, render_template, send_from_directory, url_for, session, redirect
+from flask import Flask, jsonify, abort, render_template, flash, get_flashed_messages, send_from_directory, url_for, session, request, redirect, request, Response
 from os.path import exists
+from werkzeug.security import generate_password_hash, check_password_hash
+from wtforms import StringField, PasswordField, SubmitField, EmailField, SelectField, BooleanField
+from wtforms.validators import DataRequired
+from flask_wtf import FlaskForm
 import os
+import sys
+import json
+from flask_wtf.csrf import CSRFProtect, CSRF
+from flask_socketio import SocketIO
+from waitress import serve
+from threading import Thread
+import time
+import data
+import mail
+import requests
+from flask_cors import CORS
+import stripe
+import eventlet
 
 app = Flask(__name__)
-app.secret_key = "SECRET"
+CORS(app, supports_credentials=True)
+app.secret_key = 'logoutt'
+socketio = SocketIO(app)
+sid = {}
+
+# setting up with stripe
+stripe.api_key = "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"
+PUBLISHABLE_KEY = "pk_live_51RCNi7HXVbp8IpSe5jMuRqQMTWczFaD8Jo6JD7nw5zKHdYxfHCNcxt09R0US6FOaSA6VwiyptZ2tzjUeWScCuqDm00A0yBQ3uV"
+ENDPOINT_SECRET = "whsec_H23uEY0KO6csPYio3nE3wwdbATGnJhYo"
+
+# global app variables ---
+announcements =""
+
+# ------
+
+csrf = CSRFProtect(app)
+
+class LogForm(FlaskForm):
+    username = StringField('username', validators=[DataRequired()])
+    email = EmailField('email')
+    password = PasswordField('password', validators=[DataRequired()])
+    submit = SubmitField('submit') # try adding a submit name to the
+                                   # login.html if im getting errors here
+
+class NewChat(FlaskForm):
+    username = StringField('username', validators=[DataRequired()])
+    submit = SubmitField('+')
+
+class AdminForm(FlaskForm):
+    textfield = StringField('field')
+    submit = SubmitField('announce')
+
+    submit_restart = SubmitField('restart server')
+
+    shutdown = SubmitField('shutdown server')
+
+class DeleteChatForm(FlaskForm):
+    submit = SubmitField('Delete')
+
+class FeedbackForm(FlaskForm):
+    reason = StringField('Reason', validators=[DataRequired()])
+    explaination = StringField('Tell us what happend', validators=[DataRequired()])
+    submit = SubmitField('Submit')
+
+class SettingsForm(FlaskForm):
+    theme = SelectField(
+        'Theme',
+        choices=[
+            ('light', 'Light'),
+            ('dark', 'Dark'),
+            ('light', 'System Default')
+        ],
+        default='system'
+     )
+    notifications = BooleanField('Enable Notifications', default=True)
+    username = StringField("Username", validators=[DataRequired()])
+    submit = SubmitField("Update Settings")
+
+    def __init__(self, username=None, *args, **kwargs):
+        super(SettingsForm, self).__init__(*args, **kwargs)
+        if username:
+            self.username.data = username
+
 
 @app.route('/')
-def home():
-    return render_template('index.html')
+def root():
+
+    try:
+        if session['username']:
+            return redirect(url_for('home', username=session.get('username'), announcements=announcements))
+            #return render_template('home.html', username=session.get('username'), announcements=announcements)
+    except:
+         #return redirect(url_for('login'))
+         return render_template('edu.html')
+
+@app.route("/checkout")
+def checkout():
+
+    checkout_session = stripe.checkout.Session.create(
+        payment_method_types=["card"],
+        line_items=[{"price": "price_1S1GLVHXVbp8IpSeLaQ09RVH", "quantity": 1}],
+        mode="subscription",
+        success_url="https://educationgo.org",
+        cancel_url="https://educationgo.org",
+    )
+
+    return redirect(checkout_session.url, code=303)
+    #return "HELLOW"
+
+
+@app.route('/home/<username>')
+def home(username):
+     if 'username' not in session:
+        return redirect(url_for('login'))
+     elif session.get('username') != username:
+        return redirect(url_for('serve_game', game=username))
+     else:
+        form=FeedbackForm()
+        theme = data.settings(session.get('username'))['theme']
+        return render_template('home.html',  settings_form=SettingsForm(username),form=form,announcements=announcements, username=username, theme=theme)
+        #return redirect(url_for('root'))
 
 @app.route('/game')
 def last_game():
     recent_game = session.get('last_game')
     if recent_game:
         return redirect(url_for('serve_game', game=recent_game))
-    return "No Active Game", 404
+    abort(404, description="No Recent Game Selected")
 
 @app.route('/<game>/')
 def serve_game(game):
     # Save most recent game to session
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    else:
 
+        # 1. Check for a templated HTML game
+        template_path = f'templates/{game}/index.html'
+        if exists(template_path):
+            game_url = url_for('static', filename=f'{game}/index.html')
+            return render_template('game_wrapper.html', game=game, game_url=game_url)
 
-    # 1. Check for a templated HTML game
-    template_path = f'templates/{game}/index.html'
-    if exists(template_path):
-        game_url = url_for('static', filename=f'{game}/index.html')
-        return render_template('game_wrapper.html', game=game, game_url=game_url)
+        # 2. Check for static HTML game
+        static_index_path = f'static/{game}/index.html'
+        if exists(static_index_path):
+            game_url = url_for('serve_game_static', game=game, filename='index.html')
+            session['last_game'] = game
+            return render_template('game_wrapper.html', game=game, game_url=game_url)
 
-    # 2. Check for static HTML game
-    static_index_path = f'static/{game}/index.html'
-    if exists(static_index_path):
-        game_url = url_for('serve_game_static', game=game, filename='index.html')
-        session['last_game'] = game
-        return render_template('game_wrapper.html', game=game, game_url=game_url)
-
-    return "404 Game Not Found", 404
+        abort(404, description="Game Not Found")
 
 
 @app.route('/<game>/<path:filename>')
@@ -42,7 +157,362 @@ def serve_game_static(game, filename):
     static_file_path = f'static/{game}/{filename}'
     if exists(static_file_path):
         return send_from_directory(f'static/{game}', filename)
-    return "404 File Not Found", 404
+    abort(404, "File Not Found")
+
+# Admin panel -----
+def restart_server():
+    time.sleep(3)
+    os.execv(sys.executable, ['python'] + sys.argv)
+
+def shutdown():
+    time.sleep(3)
+    sys.exit(0)
+
+@app.route('/admin')
+def admin():
+    if session.get('username'):
+        if session['username'] == 'admin':
+            form = AdminForm()
+            try:
+                status = get_flashed_messages()
+                status = status[0]
+            except IndexError:
+                status = ""
+            return render_template('admin.html', form=form, status=status)
+
+        else:
+            abort(403, "Access Forbidden")
+
+    else:
+        abort(403, "Access Forbidden")
+
+@app.route('/admin_change', methods=['POST'])
+def admin_change():
+    global announcements
+    form = AdminForm()
+
+    if form.validate_on_submit() and form.submit.data:
+        announcements = form.textfield.data
+        flash("announcements successfully updated")
+
+    elif form.submit_restart.data:
+        flash("server restarting...")
+        t = Thread(target=restart_server)
+        t.start()
+
+    elif form.shutdown.data:
+        flash("server shutting down...")
+        t = Thread(target=shutdown)
+        t.start()
+
+    return redirect(url_for('admin'))
+
+
+# Login ------
+@app.route('/login')
+def login():
+    try:
+        if session['username']:
+            return redirect(url_for('root'))
+    except:
+        pass
+    form = LogForm()
+    return render_template('login.html', form=form)
+
+@app.route('/lg', methods=['POST', 'GET'])
+def lg():
+    # implementing CSRF protection
+    form = LogForm()
+
+    if request.method == 'POST' and form.validate():
+        username = form.username.data
+        password = form.password.data
+
+        print(username, password)
+        if username in data.users and check_password_hash(data.users[username]['password'],password):
+            session['username'] = username
+            session['contacts'] = data.get_contacts(username)
+            if username != 'admin':
+                return redirect(url_for('home', username=username, announcements=announcements))
+            else:
+                form = AdminForm()
+                return redirect(url_for('admin'))
+        else:
+            return render_template('login.html', form=form, invalid="invalid credentials")
+    print(form.errors)
+# Register ------
+@app.route('/register')
+def register():
+    if session.get('username'):
+        return redirect(url_for('root'))
+    reg = LogForm()
+    return render_template('register.html', form=reg)
+
+@app.route('/rg', methods=['POST'])
+def rg():
+    reg = LogForm()
+    if request.method == 'POST' and reg.validate():
+        username = reg.username.data
+        password = reg.password.data
+        email = reg.email.data
+        if username in data.users:
+            return render_template('register.html', form=reg, invalid="username taken")
+        elif ' ' in username:
+            return render_template('register.html', form=reg, invalid="no spaces aloud")
+        else:
+            data.users[username] = dict(password=generate_password_hash(password), email=email, notifications=0, settings={"theme": "light", "notifications": True}, browser=False, contacts={}, messages={})
+            data.write()
+            mail.send_email(email, 'New account created!', f"Welcome {username} to EducationGo!\n\nI hope our site help give you an opportunity to learn and grow! And if you ever have any requests, reports, etc. on the website, then feel free to reach out through:\n\nOur email: support@educationgo.org\nFeedback page: https://educationgo.org/feedback")
+            session['username'] = username
+            session['contacts'] = dict()
+
+            return '''
+                <html>
+                <head>
+                    <meta http-equiv="refresh" content="1;url=/home/{}">
+                </head>
+                <body>
+                    
+                </body>
+                </html>
+            '''.format(username)
+    print(reg.errors)
+    return render_template('register.html', form=reg, invalid="Invalid form input")
+
+# logout ---
+@app.route('/logout')
+def logout():
+    session.pop('username', None)
+    session.pop('contacts', None)
+    return redirect(url_for('login'))
+
+# imessage plugin ---
+@app.route("/imessage")
+def imessage():
+    if 'username' in session:
+        print(f"[{session.get('username')}] Accessed "+time.ctime())
+        username=session['username']
+        session['contacts'] = data.get_contacts(username)
+        contacts = session['contacts']
+        delete_forms = {name: DeleteChatForm(prefix=name) for name in contacts}
+        return render_template('imessage.html', form=NewChat(),delete_forms=delete_forms,username=username, contacts=contacts)
+    print(f"Accessed {time.ctime()}")
+    return redirect(url_for('login'))
+
+@app.route('/chat/<name>')
+def chat(name):
+    username = session.get('username')
+    if not username:
+        return redirect(url_for('login'))
+
+    # check for if delivered (and eventualy read)
+    #
+    messages = data.get_messages(username, name)
+
+    return render_template('chat.html', name=name, username=username , messages=messages, delivered=data.check_dlv(username, name))
+
+@app.route('/new', methods=['POST'])
+def new():
+    #new chat
+    form = NewChat()
+    username = form.username.data
+
+    if username not in data.get_contacts(session['username']):
+
+        data.new_chat(session['username'], username)
+        session['contacts'] = data.get_contacts(session['username'])
+
+    return '''
+                    <html>
+                    <head>
+                        <meta http-equiv="refresh" content="1;url=/chat/{}">
+                    </head>
+                    <body>
+                        
+                    </body>
+                    </html>
+           '''.format(username)
+
+@app.route('/delete_chat/<username>', methods=['POST'])
+def delete_chat(username):
+    print('delete')
+    session['contacts'] = data.delete_chat(session['username'], username)
+    return redirect(url_for('root'))
+
+#socket
+@socketio.on('connect')
+def handle_connect():
+    username = session.get('username')
+    print(f"{username} connected")
+    if username:
+        sid[username] = request.sid
+
+@socketio.on('disconnect')
+def d():
+    for user, s in list(sid.items()):
+        if s == request.sid:
+            print(f"{user} disconnected")
+            del sid[user]
+            break
+
+
+@socketio.on('send_message')
+def send_message(msg):
+    username = session.get('username')
+    recipient = msg.get('name')
+    if not username or not recipient:
+        return
+
+    # Save message to DB
+    data.new_message(username, recipient, msg['msg'])
+
+    # Send message to recipient if online
+    recipient_sid = sid.get(recipient)
+    if recipient_sid:
+        socketio.emit('send_message', dict(name=username, msg=msg['msg']), room=recipient_sid)
+
+    # Optionally also send it back to sender for live display
+    socketio.emit('send_message', dict(name=username, msg=msg['msg']), room=request.sid)
+
+# feedback form
+@app.route('/submit_feedback', methods=['POST'])
+def submit_feedback():
+    form = FeedbackForm()
+    if request.method == 'POST' and session['username'] and form.validate_on_submit():
+        reason = form.reason.data
+        explaination = form.explaination.data
+        mail.send_notification(f'Name: {session['username']}\nReason: {reason}\nExplaination: {explaination}', 'support@educationgo.org', 'Feedback')
+        email = data.users[session['username']]['email']
+        mail.send_email(email, 'Feedback Received', f'Thank you for your feedback, {session["username"]}!\n\nReason: {reason}\nExplaination: {explaination}', from_name='feedback')
+
+    return redirect(url_for('root'))
+
+@app.route('/feedback')
+def feedback():
+    form = FeedbackForm()
+    if session['username']:
+        return render_template('feedback.html', form=form)
+    return redirect(url_for('root'))
+
+@socketio.on('action')
+def action(action: dict):
+    username = session.get('username')
+    if not username:
+        #print("No username in session — ignoring message")
+        return
+    username = session['username']
+    name = action['name']
+    action = action.get('action')
+
+    if action == 'read':
+        data.read_message(name, username)
+        # actively in chat
+        session['chat'] = name
+        recipient_sid = sid.get(name)
+        socketio.emit('action',dict(name=session['username'], action='read'), room=recipient_sid)
+
+    elif action == 'typing':
+        recipient_sid = sid.get(name)
+        socketio.emit('action', dict(name=session['username'], action='typing'), room=recipient_sid)
+
+@socketio.on('identify')
+def identify(data):
+    username = data['username']
+    if username:
+        sid[username] = request.sid
+        print(f"Identified socket for user {username}: {request.sid}")
+
+#settings
+@app.route('/update_settings', methods=['POST'])
+def update_settings():
+    username=session.get('username')
+    if username:
+        form = SettingsForm()
+        theme = form.theme.data
+        notifications = form.notifications.data
+        new_uname = form.username.data
+
+        s = dict(theme=theme, notifications=notifications)
+        data.update_settings(username, s)
+
+        # check if username change
+        if new_uname != username:
+            data.change_uname(username, new_uname)
+
+
+            return redirect(url_for('logout'))
+    return redirect(url_for('root'))
+
+# reverse proxy ---
+'''@app.route('/testp')
+def testp():
+    return render_template("test.html")'''
+
+@app.route('/search')
+def search():
+    username=session.get('username')
+    if username and data.users[username]['browser']:
+        return render_template('search.html')
+    else:
+        return redirect(url_for('checkout'))
+
+
+# webhooks
+@app.route('/webhook', methods=['POST'])
+@csrf.exempt
+def webhook():
+
+    payload = request.data
+    sig_header = request.headers.get("Stripe-Signature")
+
+    try:
+        event = stripe.Webhook.construct_event(payload, sig_header, ENDPOINT_SECRET)
+
+    except ValueError:
+        # invalid payload
+        return "Invalid Payload", 400
+    except stripe.error.SignatureVerificationError:
+        return "Invalid Signature", 400
+
+    if event['type'] == 'checkout.session.completed':
+        session = event['data']['object']
+        customer_email = session.get('customer_details').get('email')
+        # purchase success now enable account
+        print(f"{customer_email} Purchase success!")
+
+        for user in data.users:
+            if data.users[user]['email'] == customer_email:
+                data.users[user]['browser'] = True
+                data.write()
+                mail.send_email(customer_email, "EducationGo! Plus Subscription", "Purchase Successful! Thank you so much for supporting the development bringing fun to your learning!", 'noreply')
+                return 'ok', 200
+
+        mail.send_email(customer_email, "EducationGo! Plus Subscription Problem", "Purchase Successful! However we did not find an account associated with this email. Please try opening a feedback request titled \"subscription\" and provide any possible emails associated with your account and we will activate the subscription as soon as possible!\r\rThanks!\rEducationGo! Support", 'noreply')
+        mail.send_notification('A customer subscribed!', '1loganmcd@gmail.com', "CUSTOMER SUBSCRIPTION")
+
+@app.after_request
+def add_headers(response):
+    response.headers["Content-Security-Policy"] = \
+        "frame-ancestors 'self' https://edu.educationgo.org"
+    return response
+
+
+# errors ---
+@app.errorhandler(404)
+def not_found(error):
+    return render_template("error.html", code=404, message="Page not found", form=FeedbackForm()), 404
+
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template("forbidden.html"), 403
+
+@app.errorhandler(Exception)
+def error(error):
+    code = getattr(error, 'code', 500)
+    message = str(error)
+    return render_template("error.html", code=code, message=message, form=FeedbackForm()), code
+
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5050)
+    #socketio.run(app)
+    socketio.run(app, host='0.0.0.0', port=5000, debug=False)

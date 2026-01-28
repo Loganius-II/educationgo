@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback</title>
+</head>
+<body>
+    <style>
+            body {
+      margin: 0;
+      padding: 5%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .navbar {
+      background: #ffffff;
+      color: white;
+      padding: 10px;
+      text-align: center;
+    }
+    iframe {
+      flex-grow: 1;
+      border: none;
+      width: 100%;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: #eee;
+      margin-top: 3rem;
+    }
+    body {
+      font-family: 'Rubik', sans-serif;
+      background-color: #fafafa;
+      color: var(--text-color);
+      line-height: 1.6;
+      padding-top: 80px;
+      align-items: center;
+    }
+
+    .headbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background-color: white;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 999;
+      transition-duration: 500ms;
+    }
+    img{
+        height: 100px;
+    }
+
+    form {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 400px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+     @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .input-group {
+      position: relative;
+      margin-top: 1.5rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 1rem 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+
+    .input-group label {
+      position: absolute;
+      top: 50%;
+      left: 0.75rem;
+      transform: translateY(-50%);
+      background: white;
+      padding: 0 0.25rem;
+      color: #888;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+      outline: none;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: -0.6rem;
+      font-size: 0.8rem;
+      color: #4a90e2;
+    }
+
+    input[type="submit"] {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(to right, #4a90e2, #357abd);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(53, 122, 189, 0.3);
+    }
+    </style>
+<form action="{{url_for('submit_feedback')}}" method="POST">
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAAD6ElEQVR4nO2cW4hOURTHf+MyI0IejBSRlGtCXohSSrmVF6WERBGKXPPCSJHb5PKMvIiUO0VKTVLijQfJrXhByZ0xw9auraZp5vvOOGefvfY561fr8Tvnv9Z/n3322d86BxRFURRFURRFURRFURSlc0YBh4BHwGfAlDy+Ao+BRmCsz4HTwxW+RUDSRmi0AkeBnj6Kf1VAgiaSuJW1CfsFJGUiiyNZFX8k8EtAQiaysFP1mCwM2CsgGRNpHM7CgAcCEjGRhl0ppuadgERMpGGX6an5LiARE3GoAagBwUeh0SvATxEeRLBIKOwUtD+SB8XU/BCQhGkXP4H6NhoHAN8E6CqNAac60HlCgK7SGDClA50TBegqhQH3Kmi9K0Bf4Q1YUkHr4iIa8FNAEsbFW6Cugla7B/9GgM7CGrA7gd4GAToLaUALMCSB3sFAswC9hTPgXBc0nxGgt3AGzOiC5mkC9BbCgGZ3U7UNAV3lPPBUQOuMSANeAneAs8AxYCewBlgITHe9R/3Jjl7AUPcANxdYDmxxbTangevAk7IYkFm3gAcOSDQg6xXFeOQyoQwGrEMum8pggG3fW488NgC/JRrgqynrKNCN8HQHjnvKUbQBBrgA9CYcfYArHvMTb4AB7gODyB+7ZfHQc25RGGCAF1n1USZkHPAqh7yiMcAAH4CZ+GcW8DGnnDIxIM8XMpqBpfhjRYBO79TkLfgPsJXs2ZFzHlFeAaZC10NaTqoByQ1Y5cGAlWpAcgPGeDBgVKxTUGvOgt8DNWRPjftTXw2oUoTL+OOSGlB9BG7zaIBdXekVUKUI0zwaMFUNqFz8H1Uar9piN/H2uEi6oVcXoNMvqptwU0JNC9z+0b/fvQaWJfxtU2wG+PiTorPYW0XLCOBahd/fBkZXOcY+NaDzAs7rpGi1wPaE08d3155oOyE6Yn5sBuQ5BQ3s4PzWlOf/caxnrgWlPfWxGZDnFDS5zXmHu2eCtMe8CAxrc1x7DjWgQsPWZuBgxi8HfnMv8m1054jKgD85CzYFCzUANSD4KDR6BYQvhNEpKHwxTIBITegETOSRmk8CkjCRhq1dah4LSMSU+ZNljQISMZGGfaDMpI0v7/+FTQGiJcHObGJ8tm+bgoadOTKj1u21h07KRBI3fXw/uta90ajTERWnnUYfxW9/T2h0d/gvAkabCRxfXC0O5dxiXxX7XYcbHj5XMMn3CCsSQzMsfkPoZGIli+LvCp1EzGjxA6MjPzA67QRG5/zA6A03MLraCYwuNQOTpJ+zIbTIIlPt+/4NoQUWnUVa/PCsbbdzans1V4cWVTb6AXOA2UDf0GIURVEURaHc/AUG55ZQE7Z+EwAAAABJRU5ErkJggg==" alt="popular-topic">    <form action="{{ url_for('feedback') }}" method="POST">
+
+    <h1>Feedback</h1>
+    <p>can be positive, negative or a suggestion</p>
+    {{ form.hidden_tag() }}
+
+    <div class="input-group">
+      {{ form.reason(class="form-control", placeholder=" ") }}
+      <label for="reason">Title</label>
+    </div>
+
+    <div class="input-group">
+      {{ form.explaination(class="form-control", placeholder=" ") }}
+      <label for="explaination">Explaination</label>
+    </div>
+    <p style="color: red;">{{ invalid }}</p>
+    {{ form.submit(class="btn btn-primary") }}
+    <div>
+    </div>
+  </form>
+
+</body>
+</html>

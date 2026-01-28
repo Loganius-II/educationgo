@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/x-icon" href="../static/book.png">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+  <title>{{ game }}</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .navbar {
+      background: #ffffff;
+      color: white;
+      padding: 10px;
+      text-align: center;
+    }
+    iframe {
+      flex-grow: 1;
+      border: none;
+      width: 100%;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: #eee;
+      margin-top: 3rem;
+    }
+    body {
+      font-family: 'Rubik', sans-serif;
+      background-color: #fafafa;
+      color: var(--text-color);
+      line-height: 1.6;
+      padding-top: 80px;
+      align-items: center;
+    }
+
+    .headbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background-color: white;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 999;
+      transition-duration: 500ms;
+    }
+    img{
+        height: 100px;
+    }
+
+    form {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 400px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+     @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .input-group {
+      position: relative;
+      margin-top: 1.5rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 1rem 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+
+    .input-group label {
+      position: absolute;
+      top: 50%;
+      left: 0.75rem;
+      transform: translateY(-50%);
+      background: white;
+      padding: 0 0.25rem;
+      color: #888;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+      outline: none;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: -0.6rem;
+      font-size: 0.8rem;
+      color: #4a90e2;
+    }
+
+    input[type="submit"] {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(to right, #4a90e2, #357abd);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(53, 122, 189, 0.3);
+    }
+  </style>
+</head>
+<body>
+    <div class="heading">
+        <img src="../static/error.gif" alt="Error" class="book">
+        <H1>Sorry...</H1>
+
+        <hr>
+
+        <h3>You do not have access to the search browser feature yet. To get access, submit a feedback form titled "Search" and include your real name or conact me in person.</h3>
+      </div>
+  <div class="navbar">
+    <h2>Error</h2>
+
+  </div>
+
+
+
+
+
+</body>
+</html>

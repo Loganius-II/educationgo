@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Educational Games for learning K-12 students!">
+    <meta name="keywords" content="educational games, learning games, HTML5 games, school-friendly games, online learning, educationgo, logansgames, EducationGo, education go, Education Go">
+    <meta name="author" content="Educators Rising">
+  <title>EducationGo!</title>
+  <link rel="icon" type="image/x-icon" href="../static/book.png">
+  <link rel="stylesheet" href="https://unpkg.com/flickity@2.3.0/dist/flickity.css">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1978567385904704" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --primary-color: #4CAF50;
+      --secondary-color: #f0f0f0;
+      --accent-color: #ff9800;
+      --text-color: #333;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      color: var(--text-color);
+
+    }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background-color: #fafafa;
+      color: var(--text-color);
+      line-height: 1.6;
+      padding-top: 80px;
+    }
+
+    .headbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background-color: white;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 999;
+      transition-duration: 500ms;
+    }
+
+    .headbar:hover{
+        background-color: #d6d6d6;
+    }
+
+    .headbar img {
+      height: 50px;
+    }
+
+    .headbar h3 {
+      margin-left: 1rem;
+    }
+
+    .searchBox {
+      flex: 1;
+      margin: 0 1rem;
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: var(--radius);
+    }
+
+    .headbar a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .heading {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .heading img.book {
+      max-width: 150px;
+    }
+
+    .learngrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      padding: 2rem;
+    }
+
+    .leargriditem {
+      background-color: var(--secondary-color);
+      padding: 1rem;
+      border-radius: var(--radius);
+      transition: transform 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .leargriditem:hover {
+      transform: scale(1.05);
+    }
+
+    .leargriditem img {
+      width: 100%;
+      border-radius: var(--radius);
+    }
+
+    select {
+      margin: 2rem auto;
+      display: block;
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: var(--radius);
+      border: 1px solid #ccc;
+    }
+
+    .announcements {
+      background: var(--accent-color);
+      padding: 1rem;
+      margin: 2rem auto;
+      border-radius: var(--radius);
+      max-width: 700px;
+      color: #000000;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 10px 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      position: fixed;
+      left: 0;
+      width: 100vw;
+      top: 20%;
+      transition-duration: 10ms;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: #eee;
+      margin-top: 3rem;
+    }
+#item{
+    display: none;
+}
+
+a{
+    text-decoration: none;
+}
+
+#searchResults {
+    text-align: center;
+    text-decoration: none;
+
+}
+#searchResults {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .search-result-item {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: var(--radius);
+      padding: 1rem;
+      width: 220px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+    }
+.search-result-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .search-result-item a {
+      color: #333;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .games{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 20px;
+      background-color: #dfdbdb;
+    }
+
+    .games a {
+  color: #1c1c1e; /* iOS dark text */
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.1),
+    0 4px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  padding: 1rem;
+  min-height: 120px;
+  text-align: center;
+  font-size: 1rem;
+
+}
+
+.games a:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.15),
+    0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+
+
+    .dock {
+      position: fixed;
+      bottom: 20px;
+      display: flex;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 10px 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      transform: scale(1.2);
+    }
+
+    .dock a {
+      display: block;
+      width: 50px;
+      height: 50px;
+      transition: transform 0.2s ease;
+
+    }
+
+    .dock a img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+    }
+
+    .dock a:hover img {
+      transform: scale(1.5);
+    }
+
+    /* Optional: Smooth scaling for neighboring icons */
+    .dock a:hover ~ a img,
+    .dock a:has(~ a:hover) img {
+      transform: scale(1.2);
+    }
+
+    .cont{
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .contact {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.contact:target {
+  display: flex;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.contact-popup {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 16px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.input-group {
+      position: relative;
+      margin-top: 1.5rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 1rem 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+
+    .input-group label {
+      position: absolute;
+      top: 50%;
+      left: 0.75rem;
+      transform: translateY(-50%);
+      background: transparent;
+      padding: 0 0.25rem;
+      color: #888;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+      outline: none;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: -0.6rem;
+      font-size: 0.8rem;
+      color: #4a90e2;
+    }
+
+    input[type="submit"] {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(to right, #4a90e2, #357abd);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(53, 122, 189, 0.3);
+    }
+.contact-form button {
+  padding: 0.75rem;
+  font-size: 1rem;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.alt-contact {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.alt-contact a {
+  color: #0077cc;
+  text-decoration: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+
+.gallery {
+  background: #EEE;
+}
+.gallery-cell {
+  width: 400px;
+  height: 600px;
+  margin-right: 10px;
+
+  background: #8C8;
+  background-color: #4a90e2;
+
+
+}
+
+
+/* cell number */
+.gallery-cell:before {
+  display: block;
+  text-align: center;
+  content: counter(gallery-cell);
+  line-height: 200px;
+  font-size: 80px;
+  color: white;
+}
+
+.settings {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.settings:target {
+  display: flex;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.settings-popup {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 16px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  text-align: left;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin-top: 1rem;
+}
+
+.setting-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.setting-item input[type="checkbox"] {
+  margin-right: 0.5rem;
+}
+
+.settings-form button {
+  padding: 0.75rem;
+  font-size: 1rem;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+
+  </style>
+</head>
+<body>
+  <div class="headbar" id="headbar">
+    <img src="../static/book.png" alt="Book logo">
+    <h3>Education Go!</h3>
+    <input type="text" id="searchBox" class="searchBox" placeholder="Search games..." onkeyup="searchGames()">
+
+
+    <a href="#contact">Contact</a>
+
+  </div>
+<div class="cont">
+  <div class="dock">
+
+      <a href="/"><img src="https://img.icons8.com/ios-filled/50/home.png" alt="Home"></a>
+    <a href="/game"><img src="https://img.icons8.com/?size=100&id=7317&format=png&color=000000" alt="Search"></a>
+    <a href="/search"><img src="https://img.icons8.com/forma-bold-sharp/50/search.png" alt="search"/></a>
+    <a href="/logout"><img src="https://img.icons8.com/ios-filled/50/user.png" alt="User"></a>
+    <a href="/imessage"><img src="https://img.icons8.com/?size=100&id=aCfAk9QBX2mZ&format=png&color=000000" alt="Info"></a>
+    <a href="#settings"><img src="https://img.icons8.com/ios-filled/50/settings.png" alt="Settings"></a>
+
+
+  </div>
+</div>
+  <div class="rbox">
+    <div id="searchResults"></div>
+  </div>
+
+  <div class="heading">
+    <img src="../static/book.png" alt="Book icon" class="book" id="book">
+    <h1>{{ username }}</h1>
+    <p style="color: green;">If this URL becomes unusable: urls.educationgo.org</p>
+    <p>Welcome back!</p>
+    <br>
+    <p>- Lets <b>Learn.</b> -</p>
+    <br>
+    <hr>
+    <h2>HUGE UPDATE</h2>
+    <p style="color: red;">Must read!</p>
+    <p>I have been reading many requests and all of your feedback and here are some new things you guys requested and I added!</p>
+
+    <p><b>Bugfixes:</b></p>
+    <p>- Fixed Minecraft 404 error</p>
+    <p>- Fixed Minecraft server issues (Join servers or plan LAN with your friends now!!)</p>
+    <p>- Fixed Minecraft bug where players would be stuck and unable to move their player</p>
+    <p>- Fixed white screen where content wouldn't load for some people</p>
+    <p>- Fixed all <i>*activities</i> that were previously showing "Securely"</p>
+    <br>
+    <small><i>*activities include: Smash karts, Peggy's post, Basketball Stars, and more!</i></small>
+    <br>
+    <p><b>Added:</b></p>
+    <p>- Buckshot roulette</p>
+    <p>- New advanced way of adding <i>Educational Activities</i> easier and better!</p>
+    <p>- <b>Servers will now be active 24/7!</b></p>
+    <br>
+
+    <p style="text-align: left;">Thank you for supporting the development of EducationGo!</p>
+    <br><br>
+    <p style="text-align: left;">Logan</p>
+    <p style="text-align: left;">Founder of EducationGo</p>
+    <hr>
+  </div>
+
+
+<div class="contact" id="contact">
+  <div class="contact-popup">
+    <button class="close-btn" onclick="history.back()">&times;</button>
+    <h1>Contact / Feedback</h1>
+    <p>We're here to help. Reach out to us anytime.</p>
+
+    <form action="https://educationgo.org/submit_feedback" method="POST" class="contact-form">
+
+      {{ form.hidden_tag() }}
+
+    <div class="input-group">
+      {{ form.reason(class="form-control", placeholder=" ") }}
+      <label for="reason">Title</label>
+    </div>
+
+    <div class="input-group">
+      {{ form.explaination(class="form-control", placeholder=" ") }}
+      <label for="explaination">Explaination</label>
+    </div>
+    <p style="color: red;">{{ invalid }}</p>
+    {{ form.submit(class="btn btn-primary") }}
+    <div>
+    </div>
+    </form>
+
+    <div class="alt-contact">
+      <p>Or email us directly:</p>
+      <a href="mailto:support@educationgo.org">support@educationgo.org</a>
+    </div>
+  </div>
+</div>
+
+<!--settings-->
+<div class="settings" id="settings">
+  <div class="settings-popup">
+    <button class="close-btn" onclick="history.back()">&times;</button>
+    <h1>Settings</h1>
+    <form class="settings-form contact-form" action="{{url_for('update_settings')}}" method="POST">
+      {{settings_form.hidden_tag()}}
+      <div class="setting-item">
+        <label>Theme {{settings_form.theme()}}</label>
+      </div>
+
+      <div class="setting-item">
+        <label>Enable Notifications     {{settings_form.notifications()}}</label>
+      </div>
+
+      <div class="input-group">
+      {{ settings_form.username(class="form-control", placeholder=" ") }}
+      <label for="reason">Username</label>
+    </div>
+
+
+
+
+
+      {{settings_form.submit()}}
+    </form>
+  </div>
+</div>
+
+
+<!--carousel-->
+
+<script src="https://unpkg.com/flickity@2.3.0/dist/flickity.pkgd.min.js"></script>
+<div class="gallery js-flickity"
+  data-flickity-options='{ "wrapAround": true }'>
+  <a href="/galdihoppers"><img src="../static/galdihoppers/icon.png" alt="" class="gallery-cell"></a>
+  <a href="/buckshotroullete"><img src="../static/buckshotroullete/icon.png" class="gallery-cell" alt=""></a>
+  <a href="/polytrack"><img class="gallery-cell" src="../static/polytrack/icon.png" alt="Peggy's Post"></a>
+  <a href="/granny"><img class="gallery-cell" src="../static/granny/icon.png" alt="Peggy's Post"></a>
+  <a href="/minecraft1.8.8"><img class="gallery-cell" src="../static/minecraft1.8.8/icon.png" class="gallery-cell" alt=""></a>
+  <a href="/templerun"><img src="../static/templerun/icon.png" alt="" class="gallery-cell"></a>
+  <a href="/ARC"><img src="../static/ARC/icon.png"  class="gallery-cell"></a>
+  <a href="/retrobowl"><img src="../static/retrobowl/img/icon.jpg" class="gallery-cell" alt=""></a>
+</div>
+
+
+  <select name="category">
+    <option value="">Select Subject</option>
+    <option value="math">Math</option>
+    <option value="reading">Reading</option>
+    <option value="science">Science</option>
+    <option value="english">English</option>
+  </select>
+
+  <div class="learngrid">
+    <div class="leargriditem"><a href="peggyspost/"><img src="../static/game1.png" alt=""></a></div>
+        <div class="leargriditem"><a href="krunkerio/"><img src="../static/game2.png" alt=""></a></div>
+        <div class="leargriditem"><a href="minecraft1.8.8/"><img src="../static/game3.png" alt=""></a></div>
+        <div class="leargriditem"><a href="smashcarts/"><img src="../static/game4.png" alt=""></a></div>
+        <div class="leargriditem"><a href="/2048"><img src="../static/game5.png" alt=""></a></div>
+        <div class="leargriditem"><a href="/adarkroom"><img src="../static/game6.png" alt=""></a></div>
+        <div class="leargriditem"><a href="/spacecompany"><img src="../static/game7.png" alt=""></a></div>
+        <div class="leargriditem"><a href="/sloperun"><img src="../static/game8.png" alt=""></a></div>
+        <div class="leargriditem"><a href="/soccerrandom"><img src="../static/game9.png" alt=""></a></div>
+
+  </div>
+  <hr>
+<div class="games">
+
+  <a href="1">1</a>
+  <br><br>
+  <a href="1v1.lol">1v1.LOL</a>
+  <br><br>
+  <a href="10minutestilldawn">10 Minutes Till Dawn</a>
+  <br><br>
+  <a href="2048">2048</a>
+  <br><br>
+  <a href="adanceoffireandice">A Dance of Fire And Ice</a>
+  <br><br>
+  <a href="adarkroom">A Dark Room</a>
+  <br><br>
+  <a href="adrenalinechallenge">Adrenaline Challenge</a>
+  <br><br>
+  <a href="adventuredrivers">Adventure Drivers</a>
+  <br><br>
+  <a href="aidungeon">AI Dungeon</a>
+  <br><br>
+  <a href="asteroids">Asteroids</a>
+  <br><br>
+  <a href="astray">Astray</a>
+  <br><br>
+  <a href="ARC">ARC</a>
+  <br><br>
+  <a href="backcountry">Backcountry</a>
+  <br><br>
+  <a href="badicecream">Bad Ice Cream</a>
+  <br><br>
+  <a href="badicecream2">Bad Ice Cream 2</a>
+  <br><br>
+  <a href="badicecream3">Bad Ice Cream 3</a>
+  <br><br>
+  <a href="baldis-basics-master">Baldis Basics (NEW!)</a>
+  <br><br>
+  <a href="basketballstars">Basket Ball Stars</a>
+  <br><br>
+  <a href="basketrandom">Basket Random</a>
+  <br><br>
+  <a href="bitlife">BitLife</a>
+  <br><br>
+  <a href="bounceback">Bounceback</a>
+
+  <br><br>
+  <a href="boxingrandom">Boxing Random</a>
+  <br><br>
+  <a href="breaklock">BreakLock</a>
+  <br><br>
+  <a href="breakout">Breakout</a>
+  <br><br>
+  <a href="chess">Chess</a>
+  <br><br>
+  <a href="chromedino">Chrome Dino</a>
+  <br><br>
+  <a href="connect3">Connect 3</a>
+  <br><br>
+  <a href="cookieclicker">Cookie Clicker</a>
+  <br><br>
+  <a href="crazycattle">Crazy Cattle</a>
+  <br><br>
+  <a href="cubefield">Cubefield</a>
+  <br><br>
+  <a href="doodlejump">Doodle Jump</a>
+  <br><br>
+  <a href="driftboss">Drift Boss</a>
+  <br><br>
+  <a href="ducklife">Duck Life</a>
+  <br><br>
+  <a href="ducklife2">Duck Life 2</a>
+  <br><br>
+  <a href="ducklife3">Duck Life 3</a>
+  <br><br>
+  <a href="ducklife4">Duck Life 4</a>
+  <br><br>
+  <a href="edgesurf">Edge Surf</a>
+
+  <br><br>
+  <a href="evilglitch">Evil Glitch</a>
+  <br><br>
+  <a href="factoryballsforever">Factory Balls Forever</a>
+  <br><br>
+  <a href="fireboyandwatergirlintheforesttemple">Fireboy and Watergirl in the Forest Temple</a>
+  <br><br>
+  <a href="flappybird">Flappy Bird</a>
+  <br><br>
+  <a href="free-movies-and-shows">Stream Movies and Shows Free!</a>
+  <br><br>
+  <a href="friendlyfire">Friendly Fire</a>
+  <br><br>
+  <a href="garticphone">Gartic Phone</a>
+  <br><br>
+  <a href="geometrydash">Geometry Dash</a>
+  <br><br>
+  <a href="gettingoverit">Getting Over it (Scratch)</a>
+  <br><br>
+  <a href="galdihoppers">Gladihoppers</a>
+  <br><br>
+  <a href="https://www.google.com/logos/2019/july4th19/r3/july4th19.html">Google Doodle Baseball</a>
+  <br><br>
+  <a href="gopherkart">Gopher Kart</a>
+  <br><br>
+  <a href="granny">Granny</a>
+  <br><br>
+  <a href="hextris">Hextris</a>
+  <br><br>
+  <a href="iceagebabyadventure">Ice Age Baby Adventure</a>
+  <br><br>
+  <a href="jumpingfrogspuzzle">Jumping frogs puzzle</a>
+  <br><br>
+  <a href="konnekt">Konnekt</a>
+  <br><br>
+  <a href="krewio">Krew.io</a>
+  <br><br>
+  <a href="krunkerio">Krunker.io</a>
+  <br><br>
+  <a href="minecraft1.8.8">Minecraft (FIXED)</a>
+  <br><br>
+  <a href="motox3m2">Moto X3M 2</a>
+  <br><br>
+  <a href="ovo">OvO</a>
+  <br><br>
+  <a href="pacman">Pac-Man</a>
+  <br><br>
+  <a href="peggyspost">Peggy's Post</a>
+  <br><br>
+  <a href="pushback">Pushback</a>
+  <br><br>
+  <a href="racer">Racer</a>
+  <br><br>
+  <a href="radiusraid">Radius Raid</a>
+  <br><br>
+  <a href="retrobowl">Retro Bowl</a>
+  <br><br>
+  <a href="retrohaunt">Retrohaunt</a>
+  <br><br>
+  <a href="riddleschool">Riddle School</a>
+  <br><br>
+  <a href="riddleschool2">Riddle School 2</a>
+  <br><br>
+  <a href="riddleschool3">Riddle School 3</a>
+  <br><br>
+  <a href="riddleschool4">Riddle School 4</a>
+  <br><br>
+  <a href="riddleschool5">Riddle School 5</a>
+  <br><br>
+  <a href="roadblocks">Roadblocks</a>
+  <br><br>
+  <a href="run3">Run 3</a>
+  <br><br>
+  <a href="sleepingbeauty">Sleeping Beauty</a>
+  <br><br>
+  <a href="slope">Slope</a>
+  <br><br>
+  <a href="snake">Snake</a>
+  <br><br>
+  <a href="snowrider3d">Snow Rider 3D</a>
+  <br><br>
+  <a href="smashcarts">Smash Karts</a>
+  <br><br>
+  <a href="soccerbros">Soccer Bros</a>
+  <br><br>
+  <a href="soccerrandom">Soccer Random</a>
+  <br><br>
+  <a href="spacecompany">Space Company</a>
+  <br><br>
+  <a href="spaceinvaders">Space Invaders</a>
+  <br><br>
+  <a href="spacewaves">Space Waves</a>
+  <br><br>
+  <a href="subwaysurfers">Subway Surfers</a>
+  <br><br>
+  <a href="tetris">Tetris</a>
+  <br><br>
+  <a href="templerun">Temple Run</a>
+  <br><br>
+  <a href="tiktok.html">Tiktok</a>
+  <br><br>
+  <a href="thechromaincident">The Chroma Incident</a>
+  <br><br>
+  <a href="thereisnogame">THERE IS NO GAME!</a>
+  <br><br>
+  <a href="towermaster">Tower Master</a>
+  <br><br>
+  <a href="tunnelrush">Tunnel Rush</a>
+  <br><br>
+  <a href="underrun">Under Run</a>
+  <br><br>
+  <a href="vex3">Vex 3</a>
+  <br><br>
+  <a href="vex4">Vex 4</a>
+  <br><br>
+  <a href="vex5">Vex 5</a>
+  <br><br>
+  <a href="vex6">Vex 6</a>
+  <br><br>
+  <a href="vex7">Vex 7</a>
+  <br><br>
+  <a href="volleyrandom">Volley Random</a>
+  <br><br>
+  <a href="webretro">Webretro (retro console emulator)</a>
+  <br><br>
+  <a href="wordle_ultd">Wordle Unlimited (NEW!)</a>
+  <br><br>
+  <a href="worldshardestgame">World's Hardest Game</a>
+  <br><br>
+  <a href="worldshardestgame2">World's Hardest Game 2</a>
+  <br><br>
+  <a href="xx142b2.exe">xx142-b2.exe</a>
+  <br><br>
+  <a href="PlayStation/PlayStation.htm">Playstation Emulator (NEW!)</a>
+  <br><br>
+  <a href="poker">Poker</a>
+  <br><br>
+  <a href="PS2 Emulator">PS 2 Emulator (WIP)</a>
+  <br><br>
+  <a href="VirtualXP/VirtualXP.htm">Windows XP Emulator (NEW!)</a>
+
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", ()=> {
+
+  const links = document.querySelectorAll('.games a');
+  links.forEach(link => {
+    const size = Math.floor(Math.random() * 100) + 150;
+    link.style.width = `${size}px`;
+    link.style.height = `${size}px`
+  })
+
+})
+
+</script>
+
+  <div class="announcements" id="announcements">
+    <button onclick="slide_toggle()" style="border: none; background-color: transparent; color: black; cursor: pointer;"><</button>
+    <h2>Latest Announcement</h2>
+    <hr>
+      {% if announcements %}
+      <p>{{ announcements }}</p>
+      {%else%}
+      <p>No new announcements</p>
+      {%endif%}
+  </div>
+<script>
+let isHidden = false;
+const dragThreshold = -90; // Adjust this value for sensitivity
+
+const elmnt = document.getElementById("announcements");
+dragElement(elmnt);
+
+function dragElement(elmnt) {
+  let pos1 = 0, pos3 = 0;
+  const minLeft = -1000; // Fully hidden
+  const maxLeft = 0;     // Fully visible
+
+  elmnt.onmousedown = dragMouseDown;
+
+  function dragMouseDown(e) {
+    e = e || window.event;
+    e.preventDefault();
+    pos3 = e.clientX;
+    document.onmouseup = closeDragElement;
+    document.onmousemove = elementDrag;
+  }
+
+  function elementDrag(e) {
+    e = e || window.event;
+    e.preventDefault();
+
+    pos1 = pos3 - e.clientX;
+    pos3 = e.clientX;
+
+    let newLeft = elmnt.offsetLeft - pos1;
+    newLeft = Math.max(minLeft, Math.min(maxLeft, newLeft));
+
+    elmnt.style.left = newLeft + "px";
+  }
+
+  function closeDragElement() {
+    document.onmouseup = null;
+    document.onmousemove = null;
+
+    const currentLeft = parseInt(elmnt.style.left, 10) || 0;
+
+    if (currentLeft < dragThreshold && !isHidden) {
+      isHidden = true;
+      slideTo(-1000); // Slide out
+    } else if (currentLeft >= dragThreshold && isHidden) {
+      isHidden = false;
+      slideTo(0); // Slide in
+    } else {
+      // Snap to nearest position
+      slideTo(isHidden ? -1000 : 0);
+    }
+  }
+}
+
+function slideTo(target) {
+  const step = () => {
+    const current = parseInt(elmnt.style.left, 10) || 0;
+    const distance = target - current;
+    const move = Math[distance > 0 ? "ceil" : "floor"](distance * 0.2); // easing
+
+    if (Math.abs(distance) <= 1) {
+      elmnt.style.left = target + "px";
+    } else {
+      elmnt.style.left = current + move + "px";
+      requestAnimationFrame(step);
+    }
+  };
+
+  requestAnimationFrame(step);
+}
+
+function slide_toggle() {
+  const target = isHidden ? 0 : -1000;
+  isHidden = !isHidden;
+  slideTo(target);
+}
+
+if("{{theme}}" == "dark"){
+  document.body.style.backgroundColor = 'black'
+  document.body.style.color = 'white'
+
+  const style = document.createElement('style');
+  style.textContent = `* { color: white !important; }`;
+  document.head.appendChild(style);
+
+  const games = document.querySelectorAll(".games a")
+
+  games.forEach(game =>{
+    game.style.backgroundColor = "black";
+  })
+
+  document.getElementById('book').src = "../static/whitebook.png"
+
+  document.getElementById('headbar').style.backgroundColor="var(--text-color)"
+
+  document.getElementsByClassName('contact-popup')[0].style.backgroundColor = 'black'
+
+  document.getElementsByClassName('settings-popup')[0].style.backgroundColor = 'black'
+}
+</script>
+  <footer>
+    <p>&copy; 2025 Education Go! | Built for Students, by Students.</p>
+  </footer>
+
+  <script>
+    function searchGames() {
+      const input = document.getElementById('searchBox').value.toLowerCase();
+      const links = document.querySelectorAll('#item a');
+      const resultsDiv = document.getElementById('searchResults');
+      const addedLinks = new Set();
+
+
+      resultsDiv.innerHTML = '';
+      resultsDiv.style.display = input ? 'flex' : 'none';
+
+      if (!input) return;
+
+      let found = false;
+
+      links.forEach(link => {
+        const linkText = link.textContent.toLowerCase();
+        if (linkText.includes(input) && !addedLinks.has(linkText)) {
+          const result = document.createElement('div');
+          result.className = 'search-result-item';
+          result.innerHTML = `<a href="${link.getAttribute('href')}">${link.textContent}</a>`;
+          if("{{theme}}" == "dark"){
+            result.style.backgroundColor = "black"
+          }
+          resultsDiv.appendChild(result);
+          addedLinks.add(linkText);
+          found = true;
+        }
+      });
+
+      if (!found) {
+        resultsDiv.innerHTML = '<p>No matches found.</p>';
+      }
+    }
+        </script>
+
+  <div class="item", id="item" style="height: 100%; bottom: 1%;">
+    <input type="text" id="searchBox" placeholder="Search games..." onkeyup="searchGames()">
+    <div id="searchResults"></div>
+    <br><br>
+    <hr>
+
+      <a href="1">1</a>
+  <br><br>
+  <a href="1v1.lol">1v1.LOL</a>
+  <br><br>
+  <a href="10minutestilldawn">10 Minutes Till Dawn</a>
+  <br><br>
+  <a href="2048">2048</a>
+  <br><br>
+  <a href="adanceoffireandice">A Dance of Fire And Ice</a>
+  <br><br>
+  <a href="adarkroom">A Dark Room</a>
+  <br><br>
+  <a href="adrenalinechallenge">Adrenaline Challenge</a>
+  <br><br>
+  <a href="adventuredrivers">Adventure Drivers</a>
+  <br><br>
+  <a href="aidungeon">AI Dungeon</a>
+  <br><br>
+  <a href="asteroids">Asteroids</a>
+  <br><br>
+  <a href="ARC">ARC</a>
+  <br><br>
+  <a href="astray">Astray</a>
+  <br><br>
+  <a href="backcountry">Backcountry</a>
+  <br><br>
+  <a href="badicecream">Bad Ice Cream</a>
+  <br><br>
+  <a href="badicecream2">Bad Ice Cream 2</a>
+  <br><br>
+  <a href="badicecream3">Bad Ice Cream 3</a>
+  <br><br>
+  <a href="baldis-basics-master">Baldis Basics (NEW!)</a>
+  <br><br>
+  <a href="basketballstars">Basket Ball Stars</a>
+  <br><br>
+  <a href="basketrandom">Basket Random</a>
+  <br><br>
+  <a href="bitlife">BitLife</a>
+  <br><br>
+  <a href="bounceback">Bounceback</a>
+
+  <br><br>
+  <a href="boxingrandom">Boxing Random</a>
+  <br><br>
+  <a href="breaklock">BreakLock</a>
+  <br><br>
+  <a href="breakout">Breakout</a>
+  <br><br>
+  <a href="buckshotroullete"></a>
+  <br><br>
+  <a href="chess">Chess</a>
+  <br><br>
+  <a href="chromedino">Chrome Dino</a>
+  <br><br>
+  <a href="connect3">Connect 3</a>
+  <br><br>
+  <a href="cookieclicker">Cookie Clicker</a>
+  <br><br>
+  <a href="crazycattle">Crazy Cattle</a>
+  <br><br>
+  <a href="cubefield">Cubefield</a>
+  <br><br>
+  <a href="doodlejump">Doodle Jump</a>
+  <br><br>
+  <a href="driftboss">Drift Boss</a>
+  <br><br>
+  <a href="ducklife">Duck Life</a>
+  <br><br>
+  <a href="ducklife2">Duck Life 2</a>
+  <br><br>
+  <a href="ducklife3">Duck Life 3</a>
+  <br><br>
+  <a href="ducklife4">Duck Life 4</a>
+  <br><br>
+  <a href="edgesurf">Edge Surf</a>
+
+  <br><br>
+  <a href="evilglitch">Evil Glitch</a>
+  <br><br>
+  <a href="factoryballsforever">Factory Balls Forever</a>
+  <br><br>
+  <a href="fireboyandwatergirlintheforesttemple">Fireboy and Watergirl in the Forest Temple</a>
+  <br><br>
+  <a href="flappybird">Flappy Bird</a>
+  <br><br>
+  <a href="free-movies-and-shows">Stream Movies and Shows Free!</a>
+  <br><br>
+  <a href="friendlyfire">Friendly Fire</a>
+  <br><br>
+  <a href="garticphone">Gartic Phone</a>
+  <br><br>
+  <a href="geometrydash">Geometry Dash</a>
+  <br><br>
+  <a href="gettingoverit">Getting Over it (Scratch)</a>
+  <br><br>
+  <a href="galdihoppers">Gladihoppers</a>
+  <br><br>
+  <a href="https://www.google.com/logos/2019/july4th19/r3/july4th19.html">Google Doodle Baseball</a>
+  <br><br>
+  <a href="gopherkart">Gopher Kart</a>
+  <br><br>
+  <a href="granny">Granny</a>
+  <br><br>
+  <a href="hextris">Hextris</a>
+  <br><br>
+  <a href="iceagebabyadventure">Ice Age Baby Adventure</a>
+  <br><br>
+  <a href="jumpingfrogspuzzle">Jumping frogs puzzle</a>
+  <br><br>
+  <a href="konnekt">Konnekt</a>
+  <br><br>
+  <a href="krewio">Krew.io</a>
+  <br><br>
+  <a href="krunkerio">Krunker.io</a>
+
+  <br><br>
+  <a href="minecraft1.8.8">Minecraft (FIXED)</a>
+  <br><br>
+  <a href="motox3m2">Moto X3M 2</a>
+  <br><br>
+  <a href="ovo">OvO</a>
+  <br><br>
+  <a href="pacman">Pac-Man</a>
+  <br><br>
+  <a href="peggyspost">Peggy's Post</a>
+  <br><br>
+  <a href="pushback">Pushback</a>
+  <br><br>
+  <a href="racer">Racer</a>
+  <br><br>
+  <a href="radiusraid">Radius Raid</a>
+  <br><br>
+  <a href="retrobowl">Retro Bowl</a>
+  <br><br>
+  <a href="retrohaunt">Retrohaunt</a>
+  <br><br>
+  <a href="riddleschool">Riddle School</a>
+  <br><br>
+  <a href="riddleschool2">Riddle School 2</a>
+  <br><br>
+  <a href="riddleschool3">Riddle School 3</a>
+  <br><br>
+  <a href="riddleschool4">Riddle School 4</a>
+  <br><br>
+  <a href="riddleschool5">Riddle School 5</a>
+  <br><br>
+  <a href="roadblocks">Roadblocks</a>
+  <br><br>
+  <a href="run3">Run 3</a>
+  <br><br>
+  <a href="sleepingbeauty">Sleeping Beauty</a>
+  <br><br>
+  <a href="slope">Slope</a>
+  <br><br>
+  <a href="snake">Snake</a>
+  <br><br>
+  <a href="snowrider3d">Snow Rider 3D</a>
+  <br><br>
+  <a href="smashcarts">Smash Karts</a>
+  <br><br>
+  <a href="soccerbros">Soccer Bros</a>
+  <br><br>
+  <a href="soccerrandom">Soccer Random</a>
+  <br><br>
+  <a href="spacecompany">Space Company</a>
+  <br><br>
+  <a href="spaceinvaders">Space Invaders</a>
+  <br><br>
+  <a href="spacewaves">Space Waves</a>
+  <br><br>
+  <a href="subwaysurfers">Subway Surfers</a>
+  <br><br>
+  <a href="tetris">Tetris</a>
+  <br><br>
+  <a href="templerun">Temple Run</a>
+  <br><br>
+  <a href="tiktok.html">Tiktok</a>
+  <br><br>
+  <a href="thechromaincident">The Chroma Incident</a>
+  <br><br>
+  <a href="thereisnogame">THERE IS NO GAME!</a>
+  <br><br>
+  <a href="towermaster">Tower Master</a>
+  <br><br>
+  <a href="tunnelrush">Tunnel Rush</a>
+  <br><br>
+  <a href="underrun">Under Run</a>
+  <br><br>
+  <a href="vex3">Vex 3</a>
+  <br><br>
+  <a href="vex4">Vex 4</a>
+  <br><br>
+  <a href="vex5">Vex 5</a>
+  <br><br>
+  <a href="vex6">Vex 6</a>
+  <br><br>
+  <a href="vex7">Vex 7</a>
+  <br><br>
+  <a href="volleyrandom">Volley Random</a>
+  <br><br>
+  <a href="webretro">Webretro (retro console emulator)</a>
+  <br><br>
+  <a href="wordle_ultd">Wordle Unlimited (NEW!)</a>
+  <br><br>
+  <a href="worldshardestgame">World's Hardest Game</a>
+  <br><br>
+  <a href="worldshardestgame2">World's Hardest Game 2</a>
+  <br><br>
+  <a href="xx142b2.exe">xx142-b2.exe</a>
+  <br><br>
+  <a href="PlayStation/PlayStation.htm">Playstation Emulator (NEW!)</a>
+  <br><br>
+  <a href="poker">Poker</a>
+  <br><br>
+  <a href="PS2 Emulator">PS 2 Emulator (WIP)</a>
+  <br><br>
+  <a href="VirtualXP/VirtualXP.htm">Windows XP Emulator (NEW!)</a>
+
+  </div>
+
+
+
+<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="1loganmcdk" data-description="Support me on Buy me a coffee!" data-message="Payments will be used toward improving the website. Thanks!!!" data-color="#5F7FFF" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
+</body>
+</html>

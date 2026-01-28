@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Education Go! - Empower Your Future</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body { font-family: "SF Pro Display", "Rubik", sans-serif; }
+      .glass {
+        backdrop-filter: blur(18px);
+        background: rgba(255, 255, 255, 0.55);
+      }
+      .ios-card {
+        border-radius: 22px;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+      }
+      .ios-section {
+        border-radius: 32px;
+      }
+    </style>
+  </head>
+
+  <body class="bg-[#F5F5F7] text-black">
+
+    <!-- NAV BAR (iOS + Apple.com hybrid) -->
+    <header class="backdrop-blur-md bg-white/70 border-b border-black/10 sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto flex items-center justify-between py-4 px-6">
+        <div class="flex items-center space-x-3">
+          <img src="../static/book.png" class="w-10 rounded-xl shadow-sm" alt="">
+          <span class="text-2xl font-semibold tracking-tight text-black">Education Go!</span>
+        </div>
+        <div class="space-x-2">
+          <a href="/login" class="px-4 py-2 rounded-xl border border-[#0A84FF] text-[#0A84FF] hover:bg-[#0A84FF] hover:text-white transition">
+            Log In
+          </a>
+          <a href="/register" class="px-4 py-2 rounded-xl border border-[#0A84FF] text-[#0A84FF] hover:bg-[#0A84FF] hover:text-white transition">
+            Register
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO — Apple.com style -->
+    <section class="relative min-h-[70vh] flex items-center justify-center">
+      <img src="https://llamapress-ai-image-uploads.s3.us-west-2.amazonaws.com/business-person-typing-on-laptop-landscape-dimensions.jpg"
+           class="absolute inset-0 w-full h-full object-cover grayscale opacity-90" />
+
+      <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70"></div>
+
+      <div class="relative text-center text-white px-4">
+        <h1 class="text-5xl md:text-7xl font-bold tracking-tight drop-shadow-md">
+          Empower Your Future
+        </h1>
+        <p class="text-xl text-gray-200 mt-4 max-w-2xl mx-auto">
+          Learn anytime. Advance your skills. Discover new possibilities.
+        </p>
+
+        <a href="/register" class="mt-8 inline-block bg-white/90 text-black px-6 py-3 rounded-2xl text-lg font-semibold hover:bg-white transition shadow-lg">
+          Start Learning
+        </a>
+      </div>
+    </section>
+
+    <!-- MISSION SECTION — iOS Card -->
+    <section class="max-w-5xl mx-auto mt-16 px-6">
+      <div class="glass ios-section p-10 shadow-xl">
+        <h2 class="text-3xl font-bold text-[#0A84FF] text-center mb-4">Our Mission</h2>
+        <p class="text-lg text-gray-700 text-center max-w-3xl mx-auto leading-relaxed">
+          Education Go! is dedicated to making high-quality learning accessible to everyone.
+          Whether you're exploring academic subjects or building new skills, our platform is designed to support learners at every level.
+        </p>
+      </div>
+    </section>
+
+    <!-- SUBJECT GRID — Apple style cards -->
+    <section class="max-w-7xl mx-auto py-20 px-6">
+      <h2 class="text-4xl font-bold text-center text-[#0A84FF] mb-10 tracking-tight">Explore Subjects</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <div class="bg-white ios-card p-6 text-center">
+          <h3 class="text-xl font-bold text-[#0A84FF]">STEM</h3>
+          <p class="text-gray-600 mt-2">Science, Technology, Engineering, Math</p>
+        </div>
+
+        <div class="bg-white ios-card p-6 text-center">
+          <h3 class="text-xl font-bold text-[#0A84FF]">Humanities</h3>
+          <p class="text-gray-600 mt-2">History, Literature, Philosophy</p>
+        </div>
+
+        <div class="bg-white ios-card p-6 text-center">
+          <h3 class="text-xl font-bold text-[#0A84FF]">Business</h3>
+          <p class="text-gray-600 mt-2">Marketing, Economics, Management</p>
+        </div>
+
+        <div class="bg-white ios-card p-6 text-center">
+          <h3 class="text-xl font-bold text-[#0A84FF]">Creative Arts</h3>
+          <p class="text-gray-600 mt-2">Design, Writing, Media Arts</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FEATURED COURSES — Big cards, Apple Store inspired -->
+    <section class="max-w-7xl mx-auto py-10 px-6">
+      <h2 class="text-4xl font-bold mb-12 text-center text-[#0A84FF]">Featured Courses</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+        <!-- CARD -->
+        <div class="ios-card bg-white overflow-hidden">
+          <img class="w-full h-40 object-cover grayscale" src="https://llamapress-ai-image-uploads.s3.us-west-2.amazonaws.com/business-writing-on-papers-planning-landscape-dimensions.jpg">
+          <div class="p-5">
+            <h3 class="text-xl font-semibold text-[#0A84FF]">Digital Marketing</h3>
+            <p class="text-gray-700 mt-2">Course Fee: $49</p>
+            <button class="mt-4 w-full bg-[#0A84FF] text-white py-2 rounded-xl hover:bg-[#006FE8] transition">
+              Enroll
+            </button>
+          </div>
+        </div>
+
+        <div class="ios-card bg-white overflow-hidden">
+          <img class="w-full h-40 object-cover grayscale" src="https://llamapress-ai-image-uploads.s3.us-west-2.amazonaws.com/business-collaboration-pointing-at-computer-landscape-dimensions.jpg">
+          <div class="p-5">
+            <h3 class="text-xl font-semibold text-[#0A84FF]">Web Development</h3>
+            <p class="text-gray-700 mt-2">Course Fee: Free</p>
+            <button class="mt-4 w-full bg-[#0A84FF] text-white py-2 rounded-xl hover:bg-[#006FE8] transition">
+              Enroll
+            </button>
+          </div>
+        </div>
+
+        <div class="ios-card bg-white overflow-hidden">
+          <img class="w-full h-40 object-cover grayscale" src="https://llamapress-ai-image-uploads.s3.us-west-2.amazonaws.com/business-planning-computer-coffee-desk-square-dimensions.jpg">
+          <div class="p-5">
+            <h3 class="text-xl font-semibold text-[#0A84FF]">Graphic Design</h3>
+            <p class="text-gray-700 mt-2">Course Fee: $29</p>
+            <button class="mt-4 w-full bg-[#0A84FF] text-white py-2 rounded-xl hover:bg-[#006FE8] transition">
+              Enroll
+            </button>
+          </div>
+        </div>
+
+        <div class="ios-card bg-white overflow-hidden">
+          <img class="w-full h-40 object-cover grayscale" src="https://llamapress-ai-image-uploads.s3.us-west-2.amazonaws.com/business-downtown-artistic-shot-of-buildings-above-portrait-dimensions.jpg">
+          <div class="p-5">
+            <h3 class="text-xl font-semibold text-[#0A84FF]">Project Management</h3>
+            <p class="text-gray-700 mt-2">Course Fee: $39</p>
+            <button class="mt-4 w-full bg-[#0A84FF] text-white py-2 rounded-xl hover:bg-[#006FE8] transition">
+              Enroll
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </body>
+</html>
