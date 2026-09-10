@@ -109,6 +109,10 @@ def check_dlv(username, name) -> bool:
     except IndexError:
         return
 
+def get_unread_count(username):
+    """Get the total unread message count for a user"""
+    return users[username].get('notifications', 0)
+
 def settings(username) -> dict:
     return users[username]['settings']
 
