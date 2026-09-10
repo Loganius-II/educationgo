@@ -122,22 +122,146 @@
     }
 
     .announcements {
-      background: var(--accent-color);
-      padding: 1rem;
-      margin: 2rem auto;
-      border-radius: var(--radius);
-      max-width: 700px;
-      color: #000000;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(10px);
-      border-radius: 20px;
-      padding: 10px 20px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
       position: fixed;
-      left: 0;
-      width: 100vw;
-      top: 20%;
-      transition-duration: 10ms;
+      top: 94px;
+      right: 28px;
+      z-index: 998;
+      width: min(460px, calc(100vw - 32px));
+      padding: 1.1rem 1.25rem 1.2rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 18px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.2), transparent 38%),
+        linear-gradient(135deg, #155e9b 0%, #208a74 100%);
+      box-shadow: 0 18px 45px rgba(23, 45, 70, 0.3);
+      animation: announcementIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .announcements::before {
+      position: absolute;
+      right: -55px;
+      bottom: -70px;
+      width: 180px;
+      height: 180px;
+      border: 24px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .announcement-header,
+    .announcement-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .announcement-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-right: 2.4rem;
+    }
+
+    .announcements h2 {
+      margin: 0;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+    }
+
+    .announcement-icon {
+      display: grid;
+      flex: 0 0 2.3rem;
+      width: 2.3rem;
+      height: 2.3rem;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 1.1rem;
+    }
+
+    .announcement-content {
+      margin: 0.9rem 0 0;
+      padding-left: 3.05rem;
+    }
+
+    .announcements p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1;
+      display: grid;
+      width: 1.9rem;
+      height: 1.9rem;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .announcement-close:hover,
+    .announcement-close:focus-visible {
+      background: rgba(255, 255, 255, 0.28);
+      outline: 2px solid rgba(255, 255, 255, 0.7);
+      outline-offset: 2px;
+      transform: scale(1.08);
+    }
+
+    .announcements.is-dismissed {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px) scale(0.96);
+    }
+
+    .announcements[hidden] {
+      display: none;
+    }
+
+    @keyframes announcementIn {
+      from {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .announcements {
+        top: 88px;
+        right: 50%;
+        width: calc(100vw - 32px);
+        transform: translateX(50%);
+      }
+
+      .announcements.is-dismissed {
+        transform: translateX(50%) translateY(-10px) scale(0.96);
+      }
+
+      .announcement-content {
+        padding-left: 0;
+      }
     }
 
     footer {
@@ -222,6 +346,248 @@ a{
   box-shadow:
     0 10px 25px rgba(0, 0, 0, 0.15),
     0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Game-library storefront layout */
+body {
+  background: #10131a;
+  color: #e8edf5;
+  padding-bottom: 110px;
+}
+
+.headbar {
+  padding: 0.7rem 2rem;
+  border-bottom: 1px solid #29313f;
+  background: rgba(18, 22, 30, 0.94);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(18px);
+}
+
+.headbar h3,
+.headbar a {
+  color: #f3f6fb;
+}
+
+.headbar a {
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+}
+
+.headbar a:hover {
+  background: #26354a;
+  color: #65b8ff;
+}
+
+.headbar img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.searchBox {
+  max-width: 520px;
+  border: 1px solid #364152;
+  color: #f3f6fb;
+  background: #1b222e;
+}
+
+.searchBox::placeholder {
+  color: #8d99aa;
+}
+
+.dock a img {
+  filter: invert(1) brightness(1.7);
+}
+
+.dock {
+  border: 1px solid #334154;
+  background: rgba(21, 28, 39, 0.9);
+}
+
+.heading {
+  max-width: 1180px;
+  margin: 2rem auto 1.5rem;
+  padding: 2.5rem 3rem;
+  border: 1px solid #293648;
+  border-radius: 18px;
+  text-align: left;
+  background: linear-gradient(120deg, #1c293b 0%, #17202d 55%, #20394b 100%);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+}
+
+.heading .book {
+  display: none;
+}
+
+.heading h1 {
+  margin-bottom: 0.25rem;
+  color: #fff;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+.heading p {
+  color: #aebbd0;
+}
+
+.heading p:first-of-type {
+  color: #65b8ff;
+  font-weight: 700;
+}
+
+.heading hr,
+.heading p:nth-of-type(n+3) {
+  display: none;
+}
+
+.gallery,
+.learngrid,
+.games {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.gallery {
+  overflow: hidden;
+  border-radius: 16px;
+  background: #171d27;
+}
+
+.gallery-cell {
+  width: 250px;
+  height: 145px;
+  margin-right: 14px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #26344a;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.gallery-cell:hover {
+  filter: brightness(1.15);
+  transform: translateY(-3px);
+}
+
+select {
+  margin: 2rem auto 1rem;
+  border: 1px solid #364152;
+  color: #dfe8f4;
+  background: #1b222e;
+}
+
+.learngrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+}
+
+.leargriditem {
+  min-height: 150px;
+  padding: 0.6rem;
+  border: 1px solid #2d394b;
+  background: #1b222e;
+}
+
+.leargriditem img {
+  object-fit: cover;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  background: transparent;
+}
+
+.legacy-activities {
+  display: none;
+}
+
+.games br {
+  display: none;
+}
+
+.games a {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-height: 205px;
+  width: auto !important;
+  height: auto !important;
+  padding: 0.9rem;
+  overflow: hidden;
+  border: 1px solid #2d394b;
+  border-radius: 12px;
+  color: #fff;
+  background-color: #202a39;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  font-size: 0.95rem;
+  text-align: left;
+  text-shadow: 0 1px 3px #000;
+}
+
+.games a:hover {
+  border-color: #65b8ff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  transform: translateY(-5px);
+}
+
+.games a {
+  background-image: linear-gradient(transparent 35%, rgba(4, 7, 12, 0.95));
+}
+
+@media (max-width: 700px) {
+  .headbar {
+    padding: 0.6rem 1rem;
+  }
+
+  .headbar h3,
+  .headbar > a {
+    display: none;
+  }
+
+  .searchBox {
+    margin: 0 0.75rem;
+  }
+
+  .heading {
+    margin-top: 1.25rem;
+    padding: 1.75rem 1.35rem;
+  }
+
+  .learngrid {
+    grid-template-columns: 1fr;
+  }
+
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .games a {
+    min-height: 170px;
+    padding: 0.7rem;
+  }
+}
+
+.library-section-title {
+  width: min(1180px, calc(100% - 32px));
+  margin: 2.2rem auto 0.9rem;
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+.library-section-title span {
+  color: #7f8da2;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+footer {
+  color: #8190a4;
+  background: #151b24;
 }
 
 
@@ -529,7 +895,7 @@ a{
   <div class="headbar" id="headbar">
     <img src="../static/book.png" alt="Book logo">
     <h3>Education Go!</h3>
-    <input type="text" id="searchBox" class="searchBox" placeholder="Search games..." onkeyup="searchGames()">
+    <input type="text" id="searchBox" class="searchBox" placeholder="Find an activity..." onkeyup="searchGames()">
 
 
     <a href="#contact">Contact</a>
@@ -557,20 +923,9 @@ a{
 
   <div class="heading">
     <img src="../static/book.png" alt="Book icon" class="book" id="book">
-    <h1>{{ username }}</h1>
-
-    <p>Welcome back!</p>
-    <br>
-    <p>- Lets <b>Learn.</b> -</p>
-    <br>
-    <hr>
-    <p style="color: red;">Book mark this:</p>
-    <p style="color: green;">If this URL becomes unusable: urls.educationgo.org will give you the most up to date website URL</p>
-
-    <br><br>
-    <p style="text-align: left;">Logan</p>
-    <p style="text-align: left;">Founder of EducationGo</p>
-    <hr>
+    <p>YOUR LIBRARY</p>
+    <h1>Welcome back, {{ username }}</h1>
+    <p>Choose a favorite activity or discover something new to learn.</p>
   </div>
 
 
@@ -639,6 +994,8 @@ a{
 <!--carousel-->
 
 <script src="https://unpkg.com/flickity@2.3.0/dist/flickity.pkgd.min.js"></script>
+
+<h2 class="library-section-title">Featured activities <span>Popular ways to learn</span></h2>
 <div class="gallery js-flickity"
   data-flickity-options='{ "wrapAround": true }'>
   <a href="/zombsroyale"><img src="../static/zombsroyale/icon.png"  class="gallery-cell"></a>
@@ -656,14 +1013,14 @@ a{
 
 
   <select name="category">
-    <option value="">Select Subject</option>
+    <option value="">Choose a subject</option>
     <option value="math">Math</option>
     <option value="reading">Reading</option>
     <option value="science">Science</option>
     <option value="english">English</option>
   </select>
 
-<h1 style="text-align: center;">APPS</h1>
+<h2 class="library-section-title">Learning tools <span>More ways to explore</span></h2>
   <div class="learngrid">
 
     <div class="leargriditem"><a href="geforce"><img src="../static/geforce/icon.png" alt=""></a></div>
@@ -673,8 +1030,14 @@ a{
 
 
   </div>
-  <hr>
-<div class="games">
+  <h2 class="library-section-title">All activities <span>Browse the complete collection</span></h2>
+<div class="games" id="activityGrid">
+{% for activity in activities %}
+  <a href="{{ url_for('serve_game', game=activity.slug) }}" data-name="{{ activity.name }}"{% if activity.icon %} style="background-image: linear-gradient(transparent 35%, rgba(4, 7, 12, 0.95)), url('{{ url_for('static', filename=activity.icon) }}')"{% endif %}>{{ activity.name }}</a>
+{% endfor %}
+</div>
+
+<div class="legacy-activities">
 
 <a href="1">1</a>
   <br><br>
@@ -912,10 +1275,16 @@ document.addEventListener("DOMContentLoaded", ()=> {
 
   const links = document.querySelectorAll('.games a');
   links.forEach(link => {
-    const size = Math.floor(Math.random() * 100) + 150;
-    link.style.width = `${size}px`;
-    link.style.height = `${size}px`
-  })
+    const gamePath = link.getAttribute('href');
+    if (!link.textContent.trim()) {
+      link.style.display = 'none';
+      return;
+    }
+
+    if (gamePath && !gamePath.startsWith('http') && !gamePath.includes('/')) {
+      link.style.backgroundImage = `linear-gradient(transparent 35%, rgba(4, 7, 12, 0.95)), url("../static/${gamePath}/icon.png")`;
+    }
+  });
 
   // Initialize Socket.IO for real-time unread badge updates
   const socket = io();
@@ -934,94 +1303,41 @@ document.addEventListener("DOMContentLoaded", ()=> {
   });
 
 })
+</script>
 
-
-  <div class="announcements" id="announcements">
-    <button onclick="slide_toggle()" style="border: none; background-color: transparent; color: black; cursor: pointer;"><</button>
-    <h2>Latest Announcement</h2>
-    <hr>
+  <aside class="announcements" id="announcements" role="status" aria-live="polite">
+    <button class="announcement-close" type="button" aria-label="Close announcement" onclick="dismissAnnouncement(event)">&times;</button>
+    <div class="announcement-header">
+      <span class="announcement-icon" aria-hidden="true">&#128226;</span>
+      <h2>Latest Announcement</h2>
+    </div>
+    <div class="announcement-content">
       {% if announcements %}
       <p>{{ announcements }}</p>
       {%else%}
       <p>No new announcements</p>
       {%endif%}
-  </div>
+    </div>
+  </aside>
 <script>
-let isHidden = false;
-const dragThreshold = -90; // Adjust this value for sensitivity
+const announcement = document.getElementById("announcements");
+const announcementClose = announcement.querySelector(".announcement-close");
 
-const elmnt = document.getElementById("announcements");
-dragElement(elmnt);
-
-function dragElement(elmnt) {
-  let pos1 = 0, pos3 = 0;
-  const minLeft = -1000; // Fully hidden
-  const maxLeft = 0;     // Fully visible
-
-  elmnt.onmousedown = dragMouseDown;
-
-  function dragMouseDown(e) {
-    e = e || window.event;
-    e.preventDefault();
-    pos3 = e.clientX;
-    document.onmouseup = closeDragElement;
-    document.onmousemove = elementDrag;
+function dismissAnnouncement(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
   }
 
-  function elementDrag(e) {
-    e = e || window.event;
-    e.preventDefault();
+  announcement.classList.add("is-dismissed");
+  announcement.setAttribute("hidden", "");
+}
 
-    pos1 = pos3 - e.clientX;
-    pos3 = e.clientX;
-
-    let newLeft = elmnt.offsetLeft - pos1;
-    newLeft = Math.max(minLeft, Math.min(maxLeft, newLeft));
-
-    elmnt.style.left = newLeft + "px";
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !announcement.classList.contains("is-dismissed")) {
+    announcementClose.click();
   }
-
-  function closeDragElement() {
-    document.onmouseup = null;
-    document.onmousemove = null;
-
-    const currentLeft = parseInt(elmnt.style.left, 10) || 0;
-
-    if (currentLeft < dragThreshold && !isHidden) {
-      isHidden = true;
-      slideTo(-1000); // Slide out
-    } else if (currentLeft >= dragThreshold && isHidden) {
-      isHidden = false;
-      slideTo(0); // Slide in
-    } else {
-      // Snap to nearest position
-      slideTo(isHidden ? -1000 : 0);
-    }
-  }
-}
-
-function slideTo(target) {
-  const step = () => {
-    const current = parseInt(elmnt.style.left, 10) || 0;
-    const distance = target - current;
-    const move = Math[distance > 0 ? "ceil" : "floor"](distance * 0.2); // easing
-
-    if (Math.abs(distance) <= 1) {
-      elmnt.style.left = target + "px";
-    } else {
-      elmnt.style.left = current + move + "px";
-      requestAnimationFrame(step);
-    }
-  };
-
-  requestAnimationFrame(step);
-}
-
-function slide_toggle() {
-  const target = isHidden ? 0 : -1000;
-  isHidden = !isHidden;
-  slideTo(target);
-}
+});
 
 if("{{theme}}" == "dark"){
   document.body.style.backgroundColor = 'black'
@@ -1053,7 +1369,7 @@ if("{{theme}}" == "dark"){
   <script>
     function searchGames() {
       const input = document.getElementById('searchBox').value.toLowerCase();
-      const links = document.querySelectorAll('#item a');
+      const links = document.querySelectorAll('#activityGrid a');
       const resultsDiv = document.getElementById('searchResults');
       const addedLinks = new Set();
 
@@ -1087,7 +1403,7 @@ if("{{theme}}" == "dark"){
         </script>
 
   <div class="item", id="item" style="height: 100%; bottom: 1%;">
-    <input type="text" id="searchBox" placeholder="Search games..." onkeyup="searchGames()">
+    <input type="text" id="searchBox" placeholder="Find an activity..." onkeyup="searchGames()">
     <div id="searchResults"></div>
     <br><br>
     <hr>
