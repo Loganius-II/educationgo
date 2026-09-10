@@ -35,6 +35,30 @@ announcements =""
 
 # ------
 
+def get_static_activities():
+    activities = []
+    static_directory = os.path.join(app.root_path, 'static')
+
+    for entry in os.scandir(static_directory):
+        if not entry.is_dir() or not os.path.isfile(os.path.join(entry.path, 'index.html')):
+            continue
+
+        slug = entry.name
+        display_name = slug.replace('_', ' ').replace('-', ' ').replace('.', ' ')
+        display_name = ' '.join(display_name.split()).title()
+
+        icon_path = os.path.join(entry.path, 'icon.png')
+        if not os.path.isfile(icon_path):
+            icon_path = os.path.join(entry.path, 'icon.jpg')
+
+        activities.append({
+            'slug': slug,
+            'name': display_name,
+            'icon': os.path.relpath(icon_path, static_directory).replace(os.sep, '/') if os.path.isfile(icon_path) else None
+        })
+
+    return sorted(activities, key=lambda activity: activity['name'].casefold())
+
 csrf = CSRFProtect(app)
 
 class LogForm(FlaskForm):
@@ -123,7 +147,16 @@ def home(username):
         # Get unread count using the notifications field
         unread_count = data.get_unread_count(username)
 
-        return render_template('home.html', settings_form=SettingsForm(username), form=form, announcements=announcements, username=username, theme=theme, unread=unread_count)
+        return render_template(
+            'home.html',
+            settings_form=SettingsForm(username),
+            form=form,
+            announcements=announcements,
+            username=username,
+            theme=theme,
+            unread=unread_count,
+            activities=get_static_activities()
+        )
         #return redirect(url_for('root'))
 
 @app.route('/game')
