@@ -222,6 +222,11 @@
     <a href="/logout">Log out</a>
   </form>
 
+  <form>
+
+    <p id="feedbackP"></p>
+  </form>
+
   <script>
     // JavaScript version of the rotating word logic
     const words = ["Learn", "Grow", "Create", "Build", "Explore", "Improve", "Thrive"];
@@ -236,6 +241,15 @@
         index = (index + 1) % words.length;
       }, 300);
     }, 2000);
+
+
+    var s = null
+
+    fetch("/feedbacktxt")
+  .then(res => res.text())
+  .then(text =>  document.getElementById('feedbackP').innerHTML = text);
+
+
   </script>
 </body>
 </html>

