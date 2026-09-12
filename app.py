@@ -24,6 +24,11 @@ CORS(app, supports_credentials=True)
 app.secret_key = 'logoutt'
 socketio = SocketIO(app)
 sid = {}
+active_sessions = {}
+
+def broadcast_active_users():
+    active_users = {username for username in active_sessions.values() if username}
+    socketio.emit('active_users', {'count': len(active_users)})
 
 # setting up with stripe
 stripe.api_key = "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"
@@ -71,6 +76,11 @@ class LogForm(FlaskForm):
 class NewChat(FlaskForm):
     username = StringField('username', validators=[DataRequired()])
     submit = SubmitField('+')
+
+class GroupChat(FlaskForm):
+    name = StringField('name', validators=[DataRequired()])
+    members = StringField('members', validators=[DataRequired()])
+    submit = SubmitField('Create group')
 
 class AdminForm(FlaskForm):
     textfield = StringField('field')
@@ -357,11 +367,20 @@ def imessage():
         session['contacts'] = data.get_contacts(username)
         contacts = session['contacts']
         delete_forms = {name: DeleteChatForm(prefix=name) for name in contacts}
-        return render_template('imessage.html', form=NewChat(),delete_forms=delete_forms,username=username, contacts=contacts)
+        return render_template(
+            'imessage.html',
+            form=NewChat(),
+            group_form=GroupChat(),
+            delete_forms=delete_forms,
+            username=username,
+            contacts=contacts,
+            contact_labels=data.get_contact_labels(username),
+            unread_chats=data.get_unread_chats(username)
+        )
     print(f"Accessed {time.ctime()}")
     return redirect(url_for('login'))
 
-@app.route('/chat/<name>')
+@app.route('/chat/<path:name>')
 def chat(name):
     username = session.get('username')
     if not username:
@@ -371,7 +390,12 @@ def chat(name):
     #
     messages = data.get_messages(username, name)
 
-    return render_template('chat.html', name=name, username=username , messages=messages, delivered=data.check_dlv(username, name))
+    display_name = (
+        data.get_group_name(name, username)
+        if name.startswith('group_')
+        else name
+    )
+    return render_template('chat.html', name=name, display_name=display_name, username=username , messages=messages, delivered=data.check_dlv(username, name))
 
 @app.route('/new', methods=['POST'])
 def new():
@@ -395,6 +419,21 @@ def new():
                     </html>
            '''.format(username)
 
+@app.route('/new_group', methods=['POST'])
+def new_group():
+    form = GroupChat()
+    if not form.validate_on_submit():
+        return redirect(url_for('imessage'))
+
+    username = session['username']
+    members = [member.strip() for member in form.members.data.split(',') if member.strip()]
+    try:
+        group_id = data.create_group(username, form.name.data.strip(), members)
+    except ValueError as error:
+        flash(str(error))
+        return redirect(url_for('imessage'))
+    return redirect(url_for('chat', name=group_id))
+
 @app.route('/delete_chat/<username>', methods=['POST'])
 def delete_chat(username):
     print('delete')
@@ -405,12 +444,16 @@ def delete_chat(username):
 @socketio.on('connect')
 def handle_connect():
     username = session.get('username')
+    active_sessions[request.sid] = username
+    broadcast_active_users()
     print(f"{username} connected")
     if username:
         sid[username] = request.sid
 
 @socketio.on('disconnect')
 def d():
+    active_sessions.pop(request.sid, None)
+    broadcast_active_users()
     for user, s in list(sid.items()):
         if s == request.sid:
             print(f"{user} disconnected")
@@ -429,15 +472,36 @@ def send_message(msg):
     data.new_message(username, recipient, msg['msg'])
 
     # Send message to recipient if online
-    recipient_sid = sid.get(recipient)
-    if recipient_sid:
-        socketio.emit('send_message', dict(name=username, msg=msg['msg']), room=recipient_sid)
-        # Update recipient's unread badge
-        unread_count = data.get_unread_count(recipient)
-        socketio.emit('update_unread', {'count': unread_count}, room=recipient_sid)
-
-    # Optionally also send it back to sender for live display
-    socketio.emit('send_message', dict(name=username, msg=msg['msg']), room=request.sid)
+    recipients = data.get_group_members(recipient) if recipient.startswith('group_') else [recipient]
+    for member in recipients:
+        if member == username:
+            continue
+        recipient_sid = sid.get(member)
+        if recipient_sid:
+            chat_title = (
+                data.get_group_name(recipient, member)
+                if recipient.startswith('group_')
+                else username
+            )
+            socketio.emit(
+                'send_message',
+                dict(
+                    name=recipient,
+                    title=chat_title,
+                    sender=username,
+                    msg=msg['msg']
+                ),
+                room=recipient_sid
+            )
+            socketio.emit(
+                'update_unread',
+                {
+                    'count': data.get_unread_count(member),
+                    'chat': recipient,
+                    'unread': recipient in data.get_unread_chats(member)
+                },
+                room=recipient_sid
+            )
 
 # feedback form
 @app.route('/submit_feedback', methods=['POST'])
@@ -488,7 +552,7 @@ def action(action: dict):
     action = action.get('action')
 
     if action == 'read':
-        data.read_message(name, username)
+        data.read_message(username, name)
         # actively in chat
         session['chat'] = name
         recipient_sid = sid.get(name)
@@ -496,7 +560,15 @@ def action(action: dict):
 
         # Update current user's unread badge
         unread_count = data.get_unread_count(username)
-        socketio.emit('update_unread', {'count': unread_count}, room=request.sid)
+        socketio.emit(
+            'update_unread',
+            {
+                'count': unread_count,
+                'chat': name,
+                'unread': name in data.get_unread_chats(username)
+            },
+            room=request.sid
+        )
 
     elif action == 'typing':
         recipient_sid = sid.get(name)
@@ -506,6 +578,8 @@ def action(action: dict):
 def identify(data):
     username = data['username']
     if username:
+        active_sessions[request.sid] = username
+        broadcast_active_users()
         sid[username] = request.sid
         print(f"Identified socket for user {username}: {request.sid}")
 

@@ -277,7 +277,7 @@
     <a href="/imessage"><img src="../static/iphone_arrow.png" class="back-arrow" alt="Back"></a>
     <div class="contact">
       <img src="../static/profile.png" alt="Profile">
-      <p>{{ name }}</p>
+      <p>{{ display_name }}</p>
     </div>
     <div style="width: 24px;"></div>
   </div>
@@ -285,6 +285,7 @@
   <div class="imessage-container">
   {%for message in messages%}
     <div class="message {{ message['status'] }} clearfix">
+      {% if name.startswith('group_') and message.get('sender') %}<small>{{ message['sender'] }}</small><br>{% endif %}
       {{ message['message'] }}
     </div>
     <div class=""></div>
@@ -320,6 +321,15 @@
 
     // Keep reference to the last status wrapper
     let lastStatusWrapper = null;
+
+    function addGroupSenderLabel(messageDiv) {
+      {% if name.startswith('group_') %}
+      const senderLabel = document.createElement('small');
+      senderLabel.textContent = "{{ username }}";
+      messageDiv.appendChild(senderLabel);
+      messageDiv.appendChild(document.createElement('br'));
+      {% endif %}
+    }
 
     socket.on('connect', ()=>{
       socket.emit('identify', {username: "{{username}}"})
@@ -375,7 +385,8 @@
         // Create the message and status elements
         const messageDiv = document.createElement('div');
         messageDiv.classList.add('message', 'receiver', 'clearfix');
-        messageDiv.textContent = messageText;
+        addGroupSenderLabel(messageDiv);
+        messageDiv.appendChild(document.createTextNode(messageText));
 
         const status = document.createElement('p');
         status.classList.add('status-text');
@@ -419,7 +430,8 @@
         // Create the message and status elements
         const messageDiv = document.createElement('div');
         messageDiv.classList.add('message', 'receiver', 'clearfix');
-        messageDiv.textContent = messageText;
+        addGroupSenderLabel(messageDiv);
+        messageDiv.appendChild(document.createTextNode(messageText));
 
         const status = document.createElement('p');
         status.classList.add('status-text');
@@ -455,7 +467,15 @@
 
         const messageDiv = document.createElement('div');
         messageDiv.classList.add('message', 'sender', 'clearfix');
-        messageDiv.textContent = messageText['msg'];
+        {% if name.startswith('group_') %}
+        if (messageText['sender']) {
+            const senderLabel = document.createElement('small');
+            senderLabel.textContent = messageText['sender'];
+            messageDiv.appendChild(senderLabel);
+            messageDiv.appendChild(document.createElement('br'));
+        }
+        {% endif %}
+        messageDiv.appendChild(document.createTextNode(messageText['msg']));
 
         container.appendChild(messageDiv);
 

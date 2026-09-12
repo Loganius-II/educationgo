@@ -21,6 +21,11 @@
       --radius: 12px;
     }
 
+    .active-users strong,
+    .active-users span:last-child {
+      color: #000 !important;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -35,6 +40,41 @@
       color: var(--text-color);
       line-height: 1.6;
       padding-top: 80px;
+    }
+
+    .message-notification-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 2000;
+      align-items: flex-end;
+    }
+
+    .message-notification {
+      min-width: 260px;
+      max-width: 340px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fff;
+      color: #111;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+    }
+
+    .message-notification-title {
+      font-weight: 700;
+      color: #111;
+    }
+
+    .message-notification-text {
+      margin-top: 2px;
+      color: #444;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .headbar {
@@ -133,9 +173,9 @@
       border-radius: 18px;
       color: #fff;
       background:
-        radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.2), transparent 38%),
-        linear-gradient(135deg, #155e9b 0%, #208a74 100%);
-      box-shadow: 0 18px 45px rgba(23, 45, 70, 0.3);
+        radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.32), transparent 38%),
+        linear-gradient(135deg, #318bd0 0%, #35ad88 100%);
+      box-shadow: 0 18px 45px rgba(54, 103, 145, 0.24);
       animation: announcementIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
@@ -200,13 +240,14 @@
 
     .announcement-close {
       position: absolute;
-      top: 1rem;
-      right: 1rem;
+      top: 0.7rem;
+      right: 0.7rem;
       z-index: 1;
       display: grid;
-      width: 1.9rem;
-      height: 1.9rem;
+      width: 2.5rem;
+      height: 2.5rem;
       padding: 0;
+      margin: 0;
       place-items: center;
       border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 50%;
@@ -215,6 +256,8 @@
       font-size: 1.2rem;
       line-height: 1;
       cursor: pointer;
+      pointer-events: auto;
+      appearance: none;
       transition: background 0.2s ease, transform 0.2s ease;
     }
 
@@ -350,22 +393,22 @@ a{
 
 /* Game-library storefront layout */
 body {
-  background: #10131a;
-  color: #e8edf5;
+  background: #f4f7fb;
+  color: #243247;
   padding-bottom: 110px;
 }
 
 .headbar {
   padding: 0.7rem 2rem;
-  border-bottom: 1px solid #29313f;
-  background: rgba(18, 22, 30, 0.94);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+  border-bottom: 1px solid #dbe4ef;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 30px rgba(56, 83, 116, 0.12);
   backdrop-filter: blur(18px);
 }
 
 .headbar h3,
 .headbar a {
-  color: #f3f6fb;
+  color: #243247;
 }
 
 .headbar a {
@@ -374,8 +417,8 @@ body {
 }
 
 .headbar a:hover {
-  background: #26354a;
-  color: #65b8ff;
+  background: #e8f3ff;
+  color: #1674c4;
 }
 
 .headbar img {
@@ -386,33 +429,34 @@ body {
 
 .searchBox {
   max-width: 520px;
-  border: 1px solid #364152;
-  color: #f3f6fb;
-  background: #1b222e;
+  border: 1px solid #cdd9e7;
+  color: #243247;
+  background: #f7faff;
 }
 
 .searchBox::placeholder {
-  color: #8d99aa;
+  color: #7f8da2;
 }
 
 .dock a img {
-  filter: invert(1) brightness(1.7);
+  filter: none;
 }
 
 .dock {
-  border: 1px solid #334154;
-  background: rgba(21, 28, 39, 0.9);
+  border: 1px solid #d5e0ec;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 24px rgba(57, 87, 121, 0.18);
 }
 
 .heading {
   max-width: 1180px;
   margin: 2rem auto 1.5rem;
   padding: 2.5rem 3rem;
-  border: 1px solid #293648;
+  border: 1px solid #cfe0ef;
   border-radius: 18px;
   text-align: left;
-  background: linear-gradient(120deg, #1c293b 0%, #17202d 55%, #20394b 100%);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  background: linear-gradient(120deg, #e8f5ff 0%, #f7fbff 55%, #e7f8f1 100%);
+  box-shadow: 0 22px 50px rgba(70, 103, 137, 0.14);
 }
 
 .heading .book {
@@ -421,16 +465,16 @@ body {
 
 .heading h1 {
   margin-bottom: 0.25rem;
-  color: #fff;
+  color: #20324a;
   font-size: clamp(2rem, 5vw, 3.5rem);
 }
 
 .heading p {
-  color: #aebbd0;
+  color: #64758b;
 }
 
 .heading p:first-of-type {
-  color: #65b8ff;
+  color: #1674c4;
   font-weight: 700;
 }
 
@@ -449,7 +493,7 @@ body {
 .gallery {
   overflow: hidden;
   border-radius: 16px;
-  background: #171d27;
+  background: #e8eef6;
 }
 
 .gallery-cell {
@@ -458,7 +502,7 @@ body {
   margin-right: 14px;
   border-radius: 12px;
   object-fit: cover;
-  background: #26344a;
+  background: #d7e5f3;
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
@@ -469,9 +513,9 @@ body {
 
 select {
   margin: 2rem auto 1rem;
-  border: 1px solid #364152;
-  color: #dfe8f4;
-  background: #1b222e;
+  border: 1px solid #cdd9e7;
+  color: #243247;
+  background: #fff;
 }
 
 .learngrid {
@@ -483,8 +527,8 @@ select {
 .leargriditem {
   min-height: 150px;
   padding: 0.6rem;
-  border: 1px solid #2d394b;
-  background: #1b222e;
+  border: 1px solid #d4e0ec;
+  background: #fff;
 }
 
 .leargriditem img {
@@ -516,21 +560,21 @@ select {
   height: auto !important;
   padding: 0.9rem;
   overflow: hidden;
-  border: 1px solid #2d394b;
+  border: 1px solid #d4e0ec;
   border-radius: 12px;
   color: #fff;
-  background-color: #202a39;
+  background-color: #7393b5;
   background-position: center;
   background-size: cover;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 22px rgba(57, 87, 121, 0.16);
   font-size: 0.95rem;
   text-align: left;
   text-shadow: 0 1px 3px #000;
 }
 
 .games a:hover {
-  border-color: #65b8ff;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  border-color: #3b9be0;
+  box-shadow: 0 12px 28px rgba(57, 87, 121, 0.24);
   transform: translateY(-5px);
 }
 
@@ -575,19 +619,19 @@ select {
 .library-section-title {
   width: min(1180px, calc(100% - 32px));
   margin: 2.2rem auto 0.9rem;
-  color: #fff;
+  color: #20324a;
   font-size: 1.35rem;
 }
 
 .library-section-title span {
-  color: #7f8da2;
+  color: #718198;
   font-size: 0.8rem;
   font-weight: 400;
 }
 
 footer {
-  color: #8190a4;
-  background: #151b24;
+  color: #64758b;
+  background: #e8eef6;
 }
 
 
@@ -888,13 +932,44 @@ footer {
   display: none;
 }
 
+.active-users {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 1001;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #b9dfc8;
+  border-radius: 999px;
+  color: #000;
+  background: rgba(240, 253, 244, 0.96);
+  box-shadow: 0 4px 14px rgba(53, 111, 75, 0.14);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.active-users-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #22a447;
+  box-shadow: 0 0 0 3px rgba(34, 164, 71, 0.14);
+}
+
 
   </style>
 </head>
 <body>
+  <div id="message-notification-container" class="message-notification-container" aria-live="polite" aria-atomic="true"></div>
+  <div class="active-users" role="status" aria-live="polite">
+    <span class="active-users-dot" aria-hidden="true"></span>
+    <span><strong id="activeUserCount">0</strong> active on EducationGo</span>
+  </div>
   <div class="headbar" id="headbar">
     <img src="../static/book.png" alt="Book logo">
-    <h3>Education Go!</h3>
+    <h3 style="margin-left: 20%;">Education Go!</h3>
     <input type="text" id="searchBox" class="searchBox" placeholder="Find an activity..." onkeyup="searchGames()">
 
 
@@ -1289,6 +1364,15 @@ document.addEventListener("DOMContentLoaded", ()=> {
   // Initialize Socket.IO for real-time unread badge updates
   const socket = io();
 
+  socket.on('connect', () => {
+    socket.emit('identify', { username: "{{ username }}" });
+  });
+
+  socket.on('active_users', (data) => {
+    const activeUserCount = document.getElementById('activeUserCount');
+    activeUserCount.textContent = Number.isFinite(data.count) ? data.count + 99 : 0;
+  });
+
   socket.on('update_unread', (data) => {
     const badge = document.getElementById('messageBadge');
     const count = data.count;
@@ -1300,6 +1384,31 @@ document.addEventListener("DOMContentLoaded", ()=> {
       badge.textContent = '';
       badge.style.display = 'none';
     }
+  });
+
+  socket.on('send_message', (data) => {
+    const sender = data.sender;
+    if (!sender || sender === "{{ username }}") return;
+
+    const container = document.getElementById('message-notification-container');
+    if (!container) return;
+
+    const notification = document.createElement('div');
+    notification.className = 'message-notification';
+    notification.setAttribute('role', 'status');
+
+    const title = document.createElement('div');
+    title.className = 'message-notification-title';
+    title.textContent = data.title || sender;
+
+    const text = document.createElement('div');
+    text.className = 'message-notification-text';
+    text.textContent = `${sender}: ${data.msg}`;
+
+    notification.append(title, text);
+    notification.addEventListener('click', () => notification.remove());
+    container.appendChild(notification);
+    setTimeout(() => notification.remove(), 6000);
   });
 
 })
@@ -1344,7 +1453,12 @@ if("{{theme}}" == "dark"){
   document.body.style.color = 'white'
 
   const style = document.createElement('style');
-  style.textContent = `* { color: white !important; }`;
+  style.textContent = `
+    * { color: white !important; }
+    .active-users,
+    .active-users strong,
+    .active-users span:last-child { color: #000 !important; }
+  `;
   document.head.appendChild(style);
 
   const games = document.querySelectorAll(".games a")
