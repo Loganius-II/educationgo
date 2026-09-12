@@ -223,12 +223,12 @@ iframe {
       });
 
       socket.on('send_message', (data) => {
-        // data: { name: sender, msg: message }
-        const sender = data.name;
+        // data: { title: chat title, sender: username, msg: message }
+        const sender = data.sender;
         const msg = data.msg;
         // show notification only when sender is someone else
         if (!sender || sender === username) return;
-        createToast(sender, msg);
+        createToast(data.title || sender, `${sender}: ${msg}`);
       });
 
       function createToast(title, message, timeout = 6000) {

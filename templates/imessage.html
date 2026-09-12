@@ -66,6 +66,15 @@
       margin-top: 2px;
     }
 
+    .unread-dot {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 10px;
+      border-radius: 50%;
+      background-color: #007aff;
+      margin-left: 10px;
+    }
+
     .top img.back-arrow {
       height: 24px;
       cursor: pointer;
@@ -228,6 +237,7 @@
     transition: transform 0.3s ease;
     touch-action: pan-y;
     background-color: black;
+    will-change: transform;
   }
 
   .delete-button {
@@ -244,10 +254,14 @@
     font-weight: bold;
     z-index: 0;
     font-size: 14px;
+    border: 0;
+    cursor: pointer;
   }
 
-  .delete-button:hover{
-    cursor: pointer;
+  .delete-button svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
   }
 
   .conversation.swiped {
@@ -284,13 +298,18 @@
 <div class="messages-container">
   {% for key, value in contacts.items() %}
 <div class="swipe-container">
-  <div class="delete-button" onclick="deleteChat('{{ key }}')">Delete</div>
+  <button class="delete-button" type="button" data-user="{{ key }}" aria-label="Delete chat">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2zM4 6h16v2H4V6z"/>
+    </svg>
+  </button>
   <div class="conversation" data-user="{{ key }}">
     <img src="../static/profile.png" alt="Profile" class="profile-pic">
     <div class="contact-info">
-      <div class="contact-name">{{ key }}</div>
+      <div class="contact-name">{{ contact_labels.get(key, key) }}</div>
       <div class="last-message">{{ value }}</div>
     </div>
+    {% if key in unread_chats %}<span class="unread-dot" aria-label="Unread messages"></span>{% endif %}
   </div>
 </div>
 
@@ -309,10 +328,35 @@
       {{form.username(placeholder="Enter username...")}}
       {{form.submit(value="+")}}
     </form>
+    <h2>Start a Group Chat</h2>
+    <form action="{{url_for('new_group')}}" method="POST">
+      {{group_form.hidden_tag()}}
+      {{group_form.name(placeholder="Group name...")}}
+      {{group_form.members(placeholder="Usernames, separated by commas...")}}
+      {{group_form.submit()}}
+    </form>
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
 <script>
+  const socket = io();
+  socket.on('connect', () => socket.emit('identify', {username: "{{ username }}"}));
+  socket.on('update_unread', (data) => {
+    if (!data.chat) return;
+    const conversation = document.querySelector(`.conversation[data-user="${data.chat}"]`);
+    if (!conversation) return;
+    const existingDot = conversation.querySelector('.unread-dot');
+    if (data.unread && !existingDot) {
+      const dot = document.createElement('span');
+      dot.className = 'unread-dot';
+      dot.setAttribute('aria-label', 'Unread messages');
+      conversation.appendChild(dot);
+    } else if (!data.unread && existingDot) {
+      existingDot.remove();
+    }
+  });
+
   //notifications
 function askNotificationPermission() {
   // Check if the browser supports notifications
@@ -341,71 +385,72 @@ const notification = new Notification("iMessage", { body: text, icon: img });
     document.getElementById("popupOverlay").style.display = "none";
   }
 
-  let startX = 0;
-  let currentX = 0;
-  let isSwiping = false;
-  let swipeTriggered = false;
-  let holdTimer;
+  function closeOtherChats(current) {
+    document.querySelectorAll('.conversation.swiped').forEach(convo => {
+      if (convo !== current) convo.classList.remove('swiped');
+    });
+  }
 
   document.querySelectorAll('.conversation').forEach(convo => {
-    const container = convo.closest('.swipe-container');
+    let startX = 0;
+    let startY = 0;
+    let moved = false;
+    let horizontalSwipe = false;
 
-    // Touch Events (Mobile)
-    convo.addEventListener('touchstart', e => {
-      startX = e.touches[0].clientX;
-      isSwiping = true;
-      swipeTriggered = false; // Reset swipe state
+    convo.addEventListener('pointerdown', event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      startX = event.clientX;
+      startY = event.clientY;
+      moved = false;
+      horizontalSwipe = false;
+      convo.setPointerCapture(event.pointerId);
     });
 
-    convo.addEventListener('touchmove', e => {
-      if (!isSwiping) return;
-      currentX = e.touches[0].clientX;
-      const diff = currentX - startX;
+    convo.addEventListener('pointermove', event => {
+      if (!convo.hasPointerCapture(event.pointerId)) return;
+      const diffX = event.clientX - startX;
+      const diffY = event.clientY - startY;
+      if (Math.abs(diffX) < 8 && Math.abs(diffY) < 8) return;
+      moved = true;
 
-      if (diff < -30) {
+      if (!horizontalSwipe && Math.abs(diffX) <= Math.abs(diffY)) return;
+      horizontalSwipe = true;
+      if (diffX < -30) {
+        closeOtherChats(convo);
         convo.classList.add('swiped');
-        swipeTriggered = true;
-      }
-      if (diff > 30) {
+      } else if (diffX > 30) {
         convo.classList.remove('swiped');
-        swipeTriggered = false;
       }
+      event.preventDefault();
     });
 
-    convo.addEventListener('touchend', () => {
-      isSwiping = false;
-    });
-
-    // Mouse Events (Desktop)
-    convo.addEventListener('mousedown', e => {
-      if (window.innerWidth <= 768) return; // Only on desktop
-      holdTimer = setTimeout(() => {
-        convo.classList.add('swiped');
-        swipeTriggered = true;
-      }, 700);
-    });
-
-    convo.addEventListener('mouseup', () => {
-      clearTimeout(holdTimer);
-    });
-
-    convo.addEventListener('mouseleave', () => {
-      clearTimeout(holdTimer);
-    });
-
-    // Handle clicks inside contact-info
-    const info = convo.querySelector('.contact-info');
-    info.addEventListener('click', () => {
-      if (!convo.classList.contains('swiped')) {
+    convo.addEventListener('pointerup', event => {
+      if (convo.hasPointerCapture(event.pointerId)) {
+        convo.releasePointerCapture(event.pointerId);
+      }
+      if (horizontalSwipe) {
+        convo.classList.toggle('swiped', event.clientX - startX < -40);
+      } else if (!moved && convo.classList.contains('swiped')) {
+        convo.classList.remove('swiped');
+      } else if (!moved) {
         openChat(convo.dataset.user);
       }
+    });
+
+    convo.addEventListener('pointercancel', () => {
+      convo.classList.remove('swiped');
+    });
+  });
+
+  document.querySelectorAll('.delete-button').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      deleteChat(button.dataset.user);
     });
   });
 
   function openChat(username) {
-    if (!swipeTriggered) {
-      window.location.href = `/chat/${username}`;
-    }
+    window.location.href = `/chat/${username}`;
   }
 
 
@@ -421,9 +466,7 @@ function deleteChat(username) {
   .then(response => {
     if (response.ok) {
       const container = document.querySelector(`.conversation[data-user="${username}"]`);
-      const deleteBtn = document.querySelector(`.delete-button[onclick="deleteChat('${username}')"]`);
-      if (container) container.remove();
-      if (deleteBtn) deleteBtn.remove();
+      if (container) container.closest('.swipe-container').remove();
     } else {
       console.error("Failed to delete chat:", response.status);
     }
