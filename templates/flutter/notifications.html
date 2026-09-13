@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | Flutter</title>
+  <style>
+    :root { --blue:#1da1f2; --ink:#14171a; --muted:#657786; --line:#e6ecf0; }
+    * { box-sizing:border-box; }
+    body { background:#f5f8fa; color:var(--ink); font-family:Arial,sans-serif; margin:0; }
+    .page { background:#fff; border-left:1px solid var(--line); border-right:1px solid var(--line); margin:0 auto; min-height:100vh; max-width:650px; }
+    header { align-items:center; border-bottom:1px solid var(--line); display:flex; gap:18px; padding:14px 18px; }
+    header a { color:var(--blue); font-size:1.4rem; text-decoration:none; }
+    header h1 { font-size:1.1rem; margin:0; }
+    .notification { border-bottom:1px solid var(--line); display:flex; gap:12px; padding:18px; }
+    .icon { align-items:center; background:#e8f5fd; border-radius:50%; color:var(--blue); display:flex; flex:0 0 42px; font-size:1.2rem; height:42px; justify-content:center; }
+    .notification p { line-height:1.45; margin:0; }
+    .notification a { color:var(--blue); font-weight:700; text-decoration:none; }
+    .time { color:var(--muted); font-size:.8rem; margin-top:5px; }
+    .empty { color:var(--muted); padding:45px 20px; text-align:center; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header><a href="/flutter" aria-label="Back to Flutter">‹</a><h1>Notifications</h1></header>
+    {% for notification in notifications %}
+    <article class="notification">
+      <div class="icon">{{ '♥' if notification.kind in ('like', 'dislike') else '●' }}</div>
+      <div>
+        <p><a href="/flutter/profile/{{ notification.actor }}">{{ notification.actor }}</a>
+          {% if notification.kind == 'follow' %} followed you.
+          {% elif notification.kind == 'reply' %} replied to your post.
+          {% elif notification.kind == 'like' %} liked your post.
+          {% else %} disliked your post.
+          {% endif %}
+        </p>
+        <div class="time">{{ notification.created_at[:10] }}</div>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty">You are all caught up.</div>
+    {% endfor %}
+  </main>
+</body>
+</html>
