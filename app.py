@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, abort, render_template, flash, get_flashed_messages, send_from_directory, url_for, session, request, redirect, request, Response, send_file
 from os.path import exists
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from wtforms import StringField, PasswordField, SubmitField, EmailField, SelectField, BooleanField
 from wtforms.validators import DataRequired
 from flask_wtf import FlaskForm
@@ -18,6 +19,7 @@ import requests
 from flask_cors import CORS
 import stripe
 import eventlet
+from uuid import uuid4
 
 app = Flask(__name__)
 CORS(app, supports_credentials=True)
@@ -37,6 +39,10 @@ ENDPOINT_SECRET = "whsec_H23uEY0KO6csPYio3nE3wwdbATGnJhYo"
 
 # global app variables ---
 announcements =""
+FLUTTER_UPLOAD_DIRECTORY = os.path.join(app.root_path, 'static', 'flutter_uploads')
+FLUTTER_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
+FLUTTER_MAX_IMAGE_BYTES = 8 * 1024 * 1024
+os.makedirs(FLUTTER_UPLOAD_DIRECTORY, exist_ok=True)
 
 # ------
 
@@ -152,10 +158,10 @@ def home(username):
         return redirect(url_for('serve_game', game=username))
      else:
         form=FeedbackForm()
-        theme = data.settings(session.get('username'))['theme']
+        theme = data.settings(username)['theme'] if username in data.users else 'light'
 
         # Get unread count using the notifications field
-        unread_count = data.get_unread_count(username)
+        unread_count = data.get_unread_count(username) if username in data.users else 0
 
         return render_template(
             'home.html',
@@ -359,11 +365,222 @@ def logout():
     return redirect(url_for('login'))
 
 # imessage plugin ---
+@app.route('/flutter')
+def flutter():
+    username = session.get('username')
+    if not username:
+        return redirect(url_for('login'))
+    return render_template(
+        'flutter/feed.html',
+        username=username,
+        posts=[],
+        featured_ids=[],
+        profile_picture=data.get_flutter_profile_picture(username),
+        profile_pictures=data.get_flutter_profile_pictures(),
+        verified_users=data.get_flutter_verified_users(),
+        trending_tags=data.get_flutter_trending_tags(),
+        top_accounts=data.get_flutter_top_accounts(username),
+        page='home'
+    )
+
+@app.route('/flutter/explore')
+def flutter_explore():
+    username = session.get('username')
+    if not username:
+        return redirect(url_for('login'))
+    posts, featured_ids = data.get_flutter_explore(username)
+    return render_template(
+        'flutter/feed.html', username=username, posts=posts,
+        featured_ids=featured_ids,
+        profile_picture=data.get_flutter_profile_picture(username),
+        profile_pictures=data.get_flutter_profile_pictures(),
+        verified_users=data.get_flutter_verified_users(),
+        trending_tags=data.get_flutter_trending_tags(),
+        top_accounts=data.get_flutter_top_accounts(username),
+        page='explore'
+    )
+
+@app.route('/flutter/search')
+def flutter_search():
+    username = session.get('username')
+    if not username:
+        return redirect(url_for('login'))
+    query = request.args.get('q', '').strip()
+    posts, searched_users = data.get_flutter_search(query)
+    return render_template(
+        'flutter/feed.html',
+        username=username,
+        posts=posts,
+        featured_ids=[],
+        profile_picture=data.get_flutter_profile_picture(username),
+        profile_pictures=data.get_flutter_profile_pictures(),
+        verified_users=data.get_flutter_verified_users(),
+        trending_tags=data.get_flutter_trending_tags(),
+        top_accounts=data.get_flutter_top_accounts(username),
+        searched_users=searched_users,
+        search_query=query,
+        page='search'
+    )
+
+@app.route('/flutter/tag/<tag>')
+def flutter_tag(tag):
+    username = session.get('username')
+    if not username:
+        return redirect(url_for('login'))
+    normalized_tag = data._normalize_flutter_tags(tag)
+    if not normalized_tag:
+        abort(404)
+    return render_template(
+        'flutter/feed.html',
+        username=username,
+        posts=data.get_flutter_tag_posts(normalized_tag[0]),
+        featured_ids=[],
+        profile_picture=data.get_flutter_profile_picture(username),
+        profile_pictures=data.get_flutter_profile_pictures(),
+        trending_tags=data.get_flutter_trending_tags(),
+        top_accounts=data.get_flutter_top_accounts(username),
+        searched_users=[],
+        search_query='',
+        tag_query=normalized_tag[0],
+        page='tag'
+    )
+
+@app.route('/flutter/notifications')
+def flutter_notifications():
+    username = session.get('username')
+    if not username:
+        return redirect(url_for('login'))
+    return render_template(
+        'flutter/notifications.html',
+        username=username,
+        notifications=data.get_flutter_notifications(username)
+    )
+
+@app.route('/flutter/profile/<username>')
+def flutter_profile(username):
+    current_user = session.get('username')
+    if not current_user:
+        return redirect(url_for('login'))
+    if not data.flutter_account_exists(username):
+        abort(404)
+    profile = data.get_flutter_profile(username)
+    return render_template(
+        'flutter/profile.html',
+        username=current_user,
+        profile=profile,
+        profile_picture=data.get_flutter_profile_picture(username),
+        viewed_profile_picture=data.get_flutter_profile_picture(profile['username']),
+        is_following=current_user in profile['followers'],
+        is_verified=profile['is_verified'],
+        can_verify=current_user.casefold() == 'admin' and profile['username'].casefold() != current_user.casefold()
+    )
+
+@app.route('/flutter/profile/<username>/verify', methods=['POST'])
+def flutter_verify(username):
+    current_user = session.get('username')
+    if not current_user:
+        return jsonify(error='Login required'), 401
+    if current_user.casefold() != 'admin':
+        return jsonify(error='Only admin can verify accounts.'), 403
+    if not data.flutter_account_exists(username):
+        return jsonify(error='User not found'), 404
+    data.set_flutter_verified(username)
+    return jsonify(is_verified=True)
+
+def _valid_flutter_image(file):
+    if not file or not file.filename:
+        return False
+    filename = secure_filename(file.filename)
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in FLUTTER_IMAGE_EXTENSIONS
+
+def _save_flutter_image(file, prefix):
+    if not _valid_flutter_image(file):
+        raise ValueError('Please upload a JPG, PNG, GIF, or WEBP image.')
+    file.stream.seek(0, os.SEEK_END)
+    if file.stream.tell() > FLUTTER_MAX_IMAGE_BYTES:
+        raise ValueError('Images must be 8 MB or smaller.')
+    file.stream.seek(0)
+    extension = secure_filename(file.filename).rsplit('.', 1)[1].lower()
+    filename = f'{prefix}_{uuid4().hex}.{extension}'
+    file.save(os.path.join(FLUTTER_UPLOAD_DIRECTORY, filename))
+    return f'/static/flutter_uploads/{filename}'
+
+@app.route('/flutter/profile/picture', methods=['POST'])
+def flutter_profile_picture():
+    username = session.get('username')
+    if not username:
+        return jsonify(error='Login required'), 401
+    try:
+        image = _save_flutter_image(request.files.get('picture'), username)
+        store = data._flutter_store()
+        store['profile_pictures'][username] = image
+        data._write_flutter_store(store)
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    return jsonify(picture=image)
+
+@app.route('/flutter/profile/<username>/follow', methods=['POST'])
+def flutter_follow(username):
+    current_user = session.get('username')
+    if not current_user:
+        return jsonify(error='Login required'), 401
+    if not data.flutter_account_exists(username):
+        return jsonify(error='User not found'), 404
+    try:
+        is_following = data.toggle_flutter_follow(current_user, username)
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    return jsonify(is_following=is_following)
+
+@app.route('/flutter/posts', methods=['POST'])
+def flutter_post():
+    username = session.get('username')
+    if not username:
+        return jsonify(error='Login required'), 401
+    payload = request.form if request.files or request.form else (request.get_json(silent=True) or {})
+    try:
+        image = None
+        if request.files.get('image'):
+            image = _save_flutter_image(request.files.get('image'), 'post')
+        post = data.create_flutter_post(
+            username, payload.get('message', ''),
+            payload.get('parent_id') or None,
+            image,
+            payload.get('tags', '')
+        )
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    return jsonify(post=post), 201
+
+@app.route('/flutter/posts/<post_id>', methods=['DELETE'])
+def flutter_delete_post(post_id):
+    username = session.get('username')
+    if not username:
+        return jsonify(error='Login required'), 401
+    try:
+        data.delete_flutter_post(username, post_id)
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    return jsonify(deleted=True)
+
+@app.route('/flutter/posts/<post_id>/reaction', methods=['POST'])
+def flutter_reaction(post_id):
+    username = session.get('username')
+    if not username:
+        return jsonify(error='Login required'), 401
+    payload = request.get_json(silent=True) or {}
+    try:
+        post = data.react_to_flutter_post(username, post_id, payload.get('reaction'))
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    return jsonify(post=post)
+
 @app.route("/imessage")
 def imessage():
     if 'username' in session:
         print(f"[{session.get('username')}] Accessed "+time.ctime())
         username=session['username']
+        data.ensure_messaging_user(username)
         session['contacts'] = data.get_contacts(username)
         contacts = session['contacts']
         delete_forms = {name: DeleteChatForm(prefix=name) for name in contacts}
@@ -385,6 +602,7 @@ def chat(name):
     username = session.get('username')
     if not username:
         return redirect(url_for('login'))
+    data.ensure_messaging_user(username)
 
     # check for if delivered (and eventualy read)
     #
@@ -399,9 +617,15 @@ def chat(name):
 
 @app.route('/new', methods=['POST'])
 def new():
-    #new chat
+    if not session.get('username'):
+        return redirect(url_for('login'))
     form = NewChat()
-    username = form.username.data
+    if not form.validate_on_submit():
+        return redirect(url_for('imessage'))
+    username = form.username.data.strip()
+    if not data.flutter_account_exists(username):
+        flash('User not found.')
+        return redirect(url_for('imessage'))
 
     if username not in data.get_contacts(session['username']):
 
@@ -437,6 +661,8 @@ def new_group():
 @app.route('/delete_chat/<username>', methods=['POST'])
 def delete_chat(username):
     print('delete')
+    if not session.get('username'):
+        return redirect(url_for('login'))
     session['contacts'] = data.delete_chat(session['username'], username)
     return redirect(url_for('root'))
 
