@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="description" content="Flutter powered by EducationGo">
-  <link rel="icon" type="image/x-icon" href="../../static/flutter.png">
-  <title>Flutter | EducationGo</title>
+  <link rel="icon" type="image/x-icon" href="../../static/flutterMono.png">
+  <title>Fluttr | EducationGo</title>
   <style>
     :root {
       --blue: #1da1f2;
@@ -213,13 +213,13 @@
   <div class="layout">
     <aside class="sidebar">
       <a class="logo" href="/">
-        <img src="/static/flutter.png" alt="Flutter logo">
-        <div>Flutter<small>Powered by EducationGo</small></div>
+        <img style="width: 200px; height: auto;" src="/static/flutter.png" alt="Flutter logo">
+
       </a>
       <nav class="nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/flutter"><span class="nav-icon">+</span><span>New Flutter</span></a>
-        <a class="nav-link" href="/flutter/explore"><span class="nav-icon">#</span><span>Explore</span></a>
-        <a class="nav-link" href="/flutter/notifications"><span class="nav-icon">♧</span><span>Notifications</span></a>
+        <a class="nav-link" href="/fluttr"><span class="nav-icon">+</span><span>New Flutter</span></a>
+        <a class="nav-link" href="/fluttr/explore"><span class="nav-icon">#</span><span>Explore</span></a>
+        <a class="nav-link" href="/fluttr/notifications"><span class="nav-icon">♧</span><span>Notifications</span></a>
         <a class="nav-link" href="/imessage"><span class="nav-icon">✉</span><span>Messages</span></a>
         <a class="nav-link" href="{{ url_for('flutter_profile', username=current_user) }}"><span class="nav-icon">◎</span><span>Profile</span></a>
       </nav>
@@ -236,7 +236,7 @@
       </header>
 
       {% if page == 'search' %}
-      <form class="search search-page-form" action="/flutter/search" method="get">
+      <form class="search search-page-form" action="/fluttr/search" method="get">
         <input type="search" name="q" value="{{ search_query }}" placeholder="Search users or posts" autofocus>
         <button class="primary-button" type="submit">Search</button>
       </form>
@@ -251,7 +251,7 @@
           <input id="post-image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
           <div class="composer-footer">
             <div class="composer-tools" aria-label="Post tools"><span>◉</span><span>☺</span><span>⌁</span></div>
-            <button class="primary-button" type="submit">Flutter</button>
+            <button class="primary-button" type="submit">Fluttr</button>
           </div>
         </div>
       </form>
@@ -282,7 +282,7 @@
           <div class="post-body">
             <div class="post-meta"><strong>{{ post.username }}{% if post.username in verified_users %}<span class="verified" title="Verified account" aria-label="Verified account">♛</span>{% endif %}</strong><span>@{{ post.username }} · <span class="post-time">{{ post.created_at[:10] }}</span></span></div>
             <p class="post-text">{{ post.message }}</p>
-            {% if post.tags %}<div class="post-tags">{% for tag in post.tags %}<a href="/flutter/tag/{{ tag }}">#{{ tag }}</a>{% endfor %}</div>{% endif %}
+            {% if post.tags %}<div class="post-tags">{% for tag in post.tags %}<a href="/fluttr/tag/{{ tag }}">#{{ tag }}</a>{% endfor %}</div>{% endif %}
             {% if post.image %}<img class="post-image" src="{{ post.image }}" alt="Image attached to post">{% endif %}
             <div class="post-actions">
               <button class="post-action reaction" data-reaction="like" type="button">👍 <span>{{ post.likes|length }}</span></button>
@@ -319,11 +319,11 @@
     </main>
 
     <aside class="right-rail">
-      <form action="/flutter/search" method="get"><input class="search" name="q" type="search" placeholder="Search Flutter"></form>
+      <form action="/fluttr/search" method="get"><input class="search" name="q" type="search" placeholder="Search Flutter"></form>
       <section class="rail-card">
         <h2>What’s happening</h2>
         {% for trend in trending_tags %}
-        <a class="trend" href="/flutter/tag/{{ trend.tag }}"><small>Trending in EducationGo</small><strong>#{{ trend.tag }}</strong><span>{{ trend.count }} post{{ '' if trend.count == 1 else 's' }}</span></a>
+        <a class="trend" href="/fluttr/tag/{{ trend.tag }}"><small>Trending in EducationGo</small><strong>#{{ trend.tag }}</strong><span>{{ trend.count }} post{{ '' if trend.count == 1 else 's' }}</span></a>
         {% else %}
         <div class="trend"><span>Tags will trend here as people post.</span></div>
         {% endfor %}
@@ -373,8 +373,8 @@
         form.append('message', text);
         form.append('tags', tags);
         if (image) form.append('image', image);
-        await api('/flutter/posts', {method: 'POST', body: form});
-        window.location.href = '/flutter/explore';
+        await api('/fluttr/posts', {method: 'POST', body: form});
+        window.location.href = '/fluttr/explore';
       } catch (error) {
         alert(error.message);
       }
@@ -385,7 +385,7 @@
       if (reaction) {
         const post = reaction.closest('[data-post-id]');
         try {
-          const result = await api(`/flutter/posts/${post.dataset.postId}/reaction`, {
+          const result = await api(`/fluttr/posts/${post.dataset.postId}/reaction`, {
             method: 'POST',
             body: JSON.stringify({reaction: reaction.dataset.reaction})
           });
@@ -398,7 +398,7 @@
         const post = deleteButton.closest('[data-post-id]');
         if (!confirm('Delete this post?')) return;
         try {
-          await api(`/flutter/posts/${post.dataset.postId}`, {method: 'DELETE'});
+          await api(`/fluttr/posts/${post.dataset.postId}`, {method: 'DELETE'});
           post.remove();
         } catch (error) { alert(error.message); }
       }
@@ -421,7 +421,7 @@
         event.preventDefault();
         const input = form.querySelector('input');
         try {
-          await api('/flutter/posts', {
+          await api('/fluttr/posts', {
             method: 'POST',
             body: JSON.stringify({message: input.value, parent_id: form.dataset.parentId})
           });
@@ -433,7 +433,7 @@
     document.querySelectorAll('.follow').forEach((button) => {
       button.addEventListener('click', async () => {
         try {
-          const response = await fetch(`/flutter/profile/${button.dataset.username}/follow`, {
+          const response = await fetch(`/fluttr/profile/${button.dataset.username}/follow`, {
             method: 'POST',
             headers: {'X-CSRFToken': csrfToken}
           });

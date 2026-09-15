@@ -69,7 +69,7 @@ def set_flutter_verified(username, verified=True):
 
 def _normalize_flutter_tags(tags) -> list[str]:
     if isinstance(tags, str):
-        tags = tags.split(',')
+        tags = tags.split(',') if ',' in tags else tags.split()
     if not isinstance(tags, (list, tuple)):
         return []
     normalized = []

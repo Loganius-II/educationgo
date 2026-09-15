@@ -365,7 +365,7 @@ def logout():
     return redirect(url_for('login'))
 
 # imessage plugin ---
-@app.route('/flutter')
+@app.route('/fluttr')
 def flutter():
     username = session.get('username')
     if not username:
@@ -383,7 +383,7 @@ def flutter():
         page='home'
     )
 
-@app.route('/flutter/explore')
+@app.route('/fluttr/explore')
 def flutter_explore():
     username = session.get('username')
     if not username:
@@ -400,7 +400,7 @@ def flutter_explore():
         page='explore'
     )
 
-@app.route('/flutter/search')
+@app.route('/fluttr/search')
 def flutter_search():
     username = session.get('username')
     if not username:
@@ -422,7 +422,7 @@ def flutter_search():
         page='search'
     )
 
-@app.route('/flutter/tag/<tag>')
+@app.route('/fluttr/tag/<tag>')
 def flutter_tag(tag):
     username = session.get('username')
     if not username:
@@ -445,7 +445,7 @@ def flutter_tag(tag):
         page='tag'
     )
 
-@app.route('/flutter/notifications')
+@app.route('/fluttr/notifications')
 def flutter_notifications():
     username = session.get('username')
     if not username:
@@ -456,7 +456,7 @@ def flutter_notifications():
         notifications=data.get_flutter_notifications(username)
     )
 
-@app.route('/flutter/profile/<username>')
+@app.route('/fluttr/profile/<username>')
 def flutter_profile(username):
     current_user = session.get('username')
     if not current_user:
@@ -475,7 +475,7 @@ def flutter_profile(username):
         can_verify=current_user.casefold() == 'admin' and profile['username'].casefold() != current_user.casefold()
     )
 
-@app.route('/flutter/profile/<username>/verify', methods=['POST'])
+@app.route('/fluttr/profile/<username>/verify', methods=['POST'])
 def flutter_verify(username):
     current_user = session.get('username')
     if not current_user:
@@ -505,7 +505,7 @@ def _save_flutter_image(file, prefix):
     file.save(os.path.join(FLUTTER_UPLOAD_DIRECTORY, filename))
     return f'/static/flutter_uploads/{filename}'
 
-@app.route('/flutter/profile/picture', methods=['POST'])
+@app.route('/fluttr/profile/picture', methods=['POST'])
 def flutter_profile_picture():
     username = session.get('username')
     if not username:
@@ -519,7 +519,7 @@ def flutter_profile_picture():
         return jsonify(error=str(error)), 400
     return jsonify(picture=image)
 
-@app.route('/flutter/profile/<username>/follow', methods=['POST'])
+@app.route('/fluttr/profile/<username>/follow', methods=['POST'])
 def flutter_follow(username):
     current_user = session.get('username')
     if not current_user:
@@ -532,7 +532,7 @@ def flutter_follow(username):
         return jsonify(error=str(error)), 400
     return jsonify(is_following=is_following)
 
-@app.route('/flutter/posts', methods=['POST'])
+@app.route('/fluttr/posts', methods=['POST'])
 def flutter_post():
     username = session.get('username')
     if not username:
@@ -552,7 +552,7 @@ def flutter_post():
         return jsonify(error=str(error)), 400
     return jsonify(post=post), 201
 
-@app.route('/flutter/posts/<post_id>', methods=['DELETE'])
+@app.route('/fluttr/posts/<post_id>', methods=['DELETE'])
 def flutter_delete_post(post_id):
     username = session.get('username')
     if not username:
@@ -563,7 +563,7 @@ def flutter_delete_post(post_id):
         return jsonify(error=str(error)), 400
     return jsonify(deleted=True)
 
-@app.route('/flutter/posts/<post_id>/reaction', methods=['POST'])
+@app.route('/fluttr/posts/<post_id>/reaction', methods=['POST'])
 def flutter_reaction(post_id):
     username = session.get('username')
     if not username:
