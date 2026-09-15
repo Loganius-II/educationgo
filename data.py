@@ -79,6 +79,27 @@ def _normalize_flutter_tags(tags) -> list[str]:
             normalized.append(value)
     return normalized[:5]
 
+def resolve_flutter_username(handle: str) -> str | None:
+    """Return the stored account name for a case-insensitive mention handle."""
+    candidates = set(users)
+    store = _flutter_store()
+    candidates.update(store.get('profile_pictures', {}))
+    candidates.update(store.get('verified_users', []))
+    candidates.update(post.get('username') for post in store['posts'])
+    return next(
+        (candidate for candidate in candidates if candidate and candidate.casefold() == handle.casefold()),
+        None
+    )
+
+def get_flutter_mentions(message: str) -> list[str]:
+    handles = re.findall(r'(?<![\w@])@([A-Za-z0-9_]+)', message or '')
+    mentions = []
+    for handle in handles:
+        username = resolve_flutter_username(handle)
+        if username and username not in mentions:
+            mentions.append(username)
+    return mentions
+
 def get_flutter_trending_tags(limit=3) -> list[dict]:
     counts = {}
     for post in _flutter_store()['posts']:
@@ -261,6 +282,8 @@ def create_flutter_post(username, message, parent_id=None, image=None, tags=None
     store = _flutter_store()
     store['posts'].append(post)
     _write_flutter_store(store)
+    for mentioned_username in get_flutter_mentions(message):
+        _add_flutter_notification(mentioned_username, username, 'mention', post['id'])
     if parent_id:
         parent = _find_flutter_post(parent_id)
         if parent:
