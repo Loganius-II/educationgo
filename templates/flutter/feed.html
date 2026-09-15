@@ -148,6 +148,9 @@
     .post-meta span, .post-time { color: var(--muted); }
     .post-text { font-size: .95rem; line-height: 1.45; margin: 5px 0 12px; }
     .post-text .mention { color: var(--blue); font-weight: 600; }
+    .aura-badge { background: #fff4c2; border: 1px solid #f0c84b; border-radius: 18px; color: #8a6500; cursor: help; font-size: .85rem; font-weight: 700; padding: 8px 13px; position: fixed; right: 18px; top: 18px; z-index: 5; }
+    .aura-help { background: #14171a; border-radius: 8px; color: #fff; font-size: .78rem; font-weight: 400; line-height: 1.4; opacity: 0; padding: 10px 12px; pointer-events: none; position: absolute; right: 0; top: calc(100% + 8px); transform: translateY(-4px); transition: opacity .15s ease, transform .15s ease; width: 245px; }
+    .aura-badge:hover .aura-help, .aura-badge:focus .aura-help { opacity: 1; transform: translateY(0); }
     #post-tags { border: 1px solid var(--line); border-radius: 18px; margin: 8px 0; padding: 9px 12px; width: 100%; }
     .post-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; }
     .post-tags a { color: var(--blue); font-size: .9rem; }
@@ -187,6 +190,12 @@
     .reply-form.open { display: flex; }
     .reply-form input { border: 1px solid var(--line); border-radius: 18px; flex: 1; padding: 8px 12px; }
     .reply-form button { background: var(--blue); border: 0; border-radius: 18px; color: white; padding: 7px 12px; }
+    .poll-options { display: grid; gap: 7px; margin: 8px 0; }
+    .poll-options input { border: 1px solid var(--line); border-radius: 18px; padding: 8px 12px; width: 100%; }
+    .poll { border: 1px solid var(--line); border-radius: 12px; margin: 8px 0 12px; padding: 12px; }
+    .poll-option { align-items: center; background: #f5f8fa; border: 1px solid var(--line); border-radius: 18px; cursor: pointer; display: flex; gap: 8px; justify-content: space-between; margin-top: 7px; padding: 8px 12px; width: 100%; }
+    .poll-option:hover { border-color: var(--blue); }
+    .poll-result { color: var(--muted); font-size: .82rem; }
 
     @media (max-width: 950px) {
       .layout { grid-template-columns: 70px minmax(0, 600px); justify-content: center; }
@@ -209,6 +218,7 @@
   </style>
 </head>
 <body>
+  <div class="aura-badge" tabindex="0" aria-describedby="aura-help">✨ Aura {{ aura }}<span class="aura-help" id="aura-help">Aura grows as you participate: +10 for each post, +2 for each like your posts receive, +3 for replies your posts receive, +5 for each follower, and +1 for every post you like.</span></div>
   {% set current_user = username|default(session.get('username', 'You')) %}
   {% set initials = current_user[:1].upper() if current_user else 'Y' %}
   <div class="layout">
@@ -249,6 +259,12 @@
         <div style="width: 100%;">
           <textarea id="post-text" maxlength="280" placeholder="What is happening?"></textarea>
           <input id="post-tags" maxlength="120" placeholder="Tags (comma-separated, e.g. math, study)">
+          <div class="poll-options" aria-label="Optional poll choices">
+            <input class="poll-option-input" maxlength="80" placeholder="Poll choice 1 (optional)">
+            <input class="poll-option-input" maxlength="80" placeholder="Poll choice 2 (optional)">
+            <input class="poll-option-input" maxlength="80" placeholder="Poll choice 3 (optional)">
+            <input class="poll-option-input" maxlength="80" placeholder="Poll choice 4 (optional)">
+          </div>
           <input id="post-image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
           <div class="composer-footer">
             <div class="composer-tools" aria-label="Post tools"><span>◉</span><span>☺</span><span>⌁</span></div>
@@ -283,6 +299,15 @@
           <div class="post-body">
             <div class="post-meta"><strong>{{ post.username }}{% if post.username in verified_users %}<span class="verified" title="Verified account" aria-label="Verified account">♛</span>{% endif %}</strong><span>@{{ post.username }} · <span class="post-time">{{ post.created_at[:10] }}</span></span></div>
             <p class="post-text">{{ post.message|mention_links }}</p>
+            {% if post.poll %}
+            {% set counts = poll_counts(post) %}
+            <div class="poll" data-poll-id="{{ post.id }}">
+              <strong>Poll results ({{ post.poll.votes|length }} vote{{ '' if post.poll.votes|length == 1 else 's' }})</strong>
+              {% for option in post.poll.options %}
+              <button class="poll-option" data-option="{{ loop.index0 }}" type="button"><span>{{ option }}</span><span class="poll-result">{{ counts[loop.index0] }} vote{{ '' if counts[loop.index0] == 1 else 's' }}</span></button>
+              {% endfor %}
+            </div>
+            {% endif %}
             {% if post.tags %}<div class="post-tags">{% for tag in post.tags %}<a href="/fluttr/tag/{{ tag }}">#{{ tag }}</a>{% endfor %}</div>{% endif %}
             {% if post.image %}<img class="post-image" src="{{ post.image }}" alt="Image attached to post">{% endif %}
             <div class="post-actions">
@@ -303,6 +328,10 @@
                 <div class="post-body">
                   <div class="post-meta"><strong>{{ reply.username }}{% if reply.username in verified_users %}<span class="verified" title="Verified account" aria-label="Verified account">♛</span>{% endif %}</strong><span>@{{ reply.username }} · <span class="post-time">{{ reply.created_at[:10] }}</span></span></div>
                   <p class="post-text">{{ reply.message|mention_links }}</p>
+                  {% if reply.poll %}
+                  {% set counts = poll_counts(reply) %}
+                  <div class="poll"><strong>Poll results ({{ reply.poll.votes|length }} votes)</strong>{% for option in reply.poll.options %}<div class="poll-option"><span>{{ option }}</span><span class="poll-result">{{ counts[loop.index0] }} votes</span></div>{% endfor %}</div>
+                  {% endif %}
                   <div class="post-actions">
                     <button class="post-action reaction" data-reaction="like" type="button">👍 <span>{{ reply.likes|length }}</span></button>
                     <button class="post-action reaction" data-reaction="dislike" type="button">👎 <span>{{ reply.dislikes|length }}</span></button>
@@ -367,12 +396,14 @@
       const text = postText.value.trim();
       const tags = document.getElementById('post-tags').value.trim();
       const image = document.getElementById('post-image').files[0];
+      const pollOptions = [...document.querySelectorAll('.poll-option-input')].map(input => input.value.trim()).filter(Boolean);
       if (!text && !image) return;
 
       try {
         const form = new FormData();
         form.append('message', text);
         form.append('tags', tags);
+        form.append('poll_options', pollOptions.join('\n'));
         if (image) form.append('image', image);
         await api('/fluttr/posts', {method: 'POST', body: form});
         window.location.href = '/fluttr/explore';
@@ -383,6 +414,20 @@
 
     document.addEventListener('click', async (event) => {
       const reaction = event.target.closest('.reaction');
+      const pollOption = event.target.closest('.poll-option[data-option]');
+      if (pollOption) {
+        const poll = pollOption.closest('[data-poll-id]');
+        try {
+          const result = await api(`/fluttr/posts/${poll.dataset.pollId}/poll`, {
+            method: 'POST',
+            body: JSON.stringify({option: Number(pollOption.dataset.option)})
+          });
+          const counts = result.post.poll.options.map((_, index) => Object.values(result.post.poll.votes).filter(value => value === index).length);
+          poll.querySelectorAll('.poll-option').forEach((option, index) => {
+            option.querySelector('.poll-result').textContent = `${counts[index]} vote${counts[index] === 1 ? '' : 's'}`;
+          });
+        } catch (error) { alert(error.message); }
+      }
       if (reaction) {
         const post = reaction.closest('[data-post-id]');
         try {

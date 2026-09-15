@@ -93,6 +93,15 @@ def mention_links(message):
     rendered.append(escape(text[last_end:]))
     return Markup('').join(rendered)
 
+@app.template_global('poll_counts')
+def poll_counts(post):
+    poll = post.get('poll') or {}
+    counts = [0] * len(poll.get('options', []))
+    for option in poll.get('votes', {}).values():
+        if isinstance(option, int) and 0 <= option < len(counts):
+            counts[option] += 1
+    return counts
+
 csrf = CSRFProtect(app)
 
 class LogForm(FlaskForm):
@@ -403,6 +412,7 @@ def flutter():
         verified_users=data.get_flutter_verified_users(),
         trending_tags=data.get_flutter_trending_tags(),
         top_accounts=data.get_flutter_top_accounts(username),
+        aura=data.get_flutter_aura(username),
         page='home'
     )
 
@@ -420,6 +430,7 @@ def flutter_explore():
         verified_users=data.get_flutter_verified_users(),
         trending_tags=data.get_flutter_trending_tags(),
         top_accounts=data.get_flutter_top_accounts(username),
+        aura=data.get_flutter_aura(username),
         page='explore'
     )
 
@@ -440,6 +451,7 @@ def flutter_search():
         verified_users=data.get_flutter_verified_users(),
         trending_tags=data.get_flutter_trending_tags(),
         top_accounts=data.get_flutter_top_accounts(username),
+        aura=data.get_flutter_aura(username),
         searched_users=searched_users,
         search_query=query,
         page='search'
@@ -462,6 +474,7 @@ def flutter_tag(tag):
         profile_pictures=data.get_flutter_profile_pictures(),
         trending_tags=data.get_flutter_trending_tags(),
         top_accounts=data.get_flutter_top_accounts(username),
+        aura=data.get_flutter_aura(username),
         searched_users=[],
         search_query='',
         tag_query=normalized_tag[0],
@@ -476,7 +489,8 @@ def flutter_notifications():
     return render_template(
         'flutter/notifications.html',
         username=username,
-        notifications=data.get_flutter_notifications(username)
+        notifications=data.get_flutter_notifications(username),
+        aura=data.get_flutter_aura(username)
     )
 
 @app.route('/fluttr/profile/<username>')
@@ -493,6 +507,8 @@ def flutter_profile(username):
         profile=profile,
         profile_picture=data.get_flutter_profile_picture(username),
         viewed_profile_picture=data.get_flutter_profile_picture(profile['username']),
+        aura=data.get_flutter_aura(current_user),
+        profile_aura=data.get_flutter_aura(profile['username']),
         is_following=current_user in profile['followers'],
         is_verified=profile['is_verified'],
         can_verify=current_user.casefold() == 'admin' and profile['username'].casefold() != current_user.casefold()
@@ -569,11 +585,24 @@ def flutter_post():
             username, payload.get('message', ''),
             payload.get('parent_id') or None,
             image,
-            payload.get('tags', '')
+            payload.get('tags', ''),
+            payload.get('poll_options', [])
         )
     except ValueError as error:
         return jsonify(error=str(error)), 400
     return jsonify(post=post), 201
+
+@app.route('/fluttr/posts/<post_id>/poll', methods=['POST'])
+def flutter_poll_vote(post_id):
+    username = session.get('username')
+    if not username:
+        return jsonify(error='Login required'), 401
+    payload = request.get_json(silent=True) or {}
+    try:
+        post = data.vote_flutter_poll(username, post_id, payload.get('option'))
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    return jsonify(post=post)
 
 @app.route('/fluttr/posts/<post_id>', methods=['DELETE'])
 def flutter_delete_post(post_id):

@@ -18,9 +18,13 @@
     .notification a { color:var(--blue); font-weight:700; text-decoration:none; }
     .time { color:var(--muted); font-size:.8rem; margin-top:5px; }
     .empty { color:var(--muted); padding:45px 20px; text-align:center; }
+    .aura-badge { background:#fff4c2; border:1px solid #f0c84b; border-radius:18px; color:#8a6500; cursor:help; font-size:.85rem; font-weight:700; padding:8px 13px; position:fixed; right:18px; top:18px; z-index:5; }
+    .aura-help { background:#14171a; border-radius:8px; color:#fff; font-size:.78rem; font-weight:400; line-height:1.4; opacity:0; padding:10px 12px; pointer-events:none; position:absolute; right:0; top:calc(100% + 8px); transform:translateY(-4px); transition:opacity .15s ease, transform .15s ease; width:245px; }
+    .aura-badge:hover .aura-help, .aura-badge:focus .aura-help { opacity:1; transform:translateY(0); }
   </style>
 </head>
 <body>
+  <div class="aura-badge" tabindex="0" aria-describedby="aura-help">✨ Aura {{ aura }}<span class="aura-help" id="aura-help">Aura grows as you participate: +10 for each post, +2 for each like your posts receive, +3 for replies your posts receive, +5 for each follower, and +1 for every post you like.</span></div>
   <main class="page">
     <header><a href="/fluttr" aria-label="Back to Fluttr">‹</a><h1>Notifications</h1></header>
     {% for notification in notifications %}
