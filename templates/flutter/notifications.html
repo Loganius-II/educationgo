@@ -31,6 +31,7 @@
           {% if notification.kind == 'follow' %} followed you.
           {% elif notification.kind == 'reply' %} replied to your post.
           {% elif notification.kind == 'like' %} liked your post.
+          {% elif notification.kind == 'mention' %} mentioned you in a post.
           {% else %} disliked your post.
           {% endif %}
         </p>

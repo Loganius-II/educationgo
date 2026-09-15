@@ -20,6 +20,8 @@ from flask_cors import CORS
 import stripe
 import eventlet
 from uuid import uuid4
+import re
+from markupsafe import Markup, escape
 
 app = Flask(__name__)
 CORS(app, supports_credentials=True)
@@ -69,6 +71,27 @@ def get_static_activities():
         })
 
     return sorted(activities, key=lambda activity: activity['name'].casefold())
+
+@app.template_filter('mention_links')
+def mention_links(message):
+    text = str(message or '')
+    rendered = []
+    last_end = 0
+    for match in re.finditer(r'(?<![\w@])@([A-Za-z0-9_]+)', text):
+        rendered.append(escape(text[last_end:match.start()]))
+        username = data.resolve_flutter_username(match.group(1))
+        if username:
+            rendered.append(
+                Markup('<a class="mention" href="{}">@{}</a>').format(
+                    escape(url_for('flutter_profile', username=username)),
+                    escape(match.group(1))
+                )
+            )
+        else:
+            rendered.append(escape(match.group(0)))
+        last_end = match.end()
+    rendered.append(escape(text[last_end:]))
+    return Markup('').join(rendered)
 
 csrf = CSRFProtect(app)
 
