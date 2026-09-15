@@ -44,6 +44,32 @@ def get_flutter_profile_picture(username) -> str | None:
 def get_flutter_profile_pictures() -> dict:
     return dict(_flutter_store().setdefault('profile_pictures', {}))
 
+def get_flutter_aura(username) -> int:
+    store = _flutter_store()
+    posts = store['posts']
+    authored = [post for post in posts if post.get('username') == username]
+    likes_received = sum(len(post.get('likes', [])) for post in authored)
+    replies_received = sum(
+        1 for post in posts
+        if post.get('parent_id') and any(
+            parent.get('id') == post.get('parent_id') and parent.get('username') == username
+            for parent in posts
+        )
+    )
+    followers = sum(
+        username in names
+        for names in store.setdefault('following', {}).values()
+        if isinstance(names, list)
+    )
+    likes_given = sum(username in post.get('likes', []) for post in posts)
+    return (
+        len(authored) * 10
+        + likes_received * 2
+        + replies_received * 3
+        + followers * 5
+        + likes_given
+    )
+
 def flutter_account_exists(username) -> bool:
     store = _flutter_store()
     if username in users or username in store.get('profile_pictures', {}) or username in store.get('verified_users', []):
@@ -261,12 +287,24 @@ def toggle_flutter_follow(follower, followed) -> bool:
 def _find_flutter_post(post_id):
     return next((post for post in _flutter_store()['posts'] if post['id'] == post_id), None)
 
-def create_flutter_post(username, message, parent_id=None, image=None, tags=None) -> dict:
+def create_flutter_post(username, message, parent_id=None, image=None, tags=None, poll_options=None) -> dict:
     message = message.strip()
     if (not message and not image) or len(message) > 280:
         raise ValueError('Posts and replies must be between 1 and 280 characters.')
     if parent_id and not _find_flutter_post(parent_id):
         raise ValueError('The post you are replying to no longer exists.')
+    if isinstance(poll_options, str):
+        poll_options = poll_options.splitlines()
+    normalized_poll = []
+    if poll_options:
+        for option in poll_options:
+            option = str(option).strip()
+            if option and option not in normalized_poll:
+                normalized_poll.append(option)
+        if len(normalized_poll) < 2 or len(normalized_poll) > 4 or any(len(option) > 80 for option in normalized_poll):
+            raise ValueError('Polls must have 2 to 4 choices of 80 characters or fewer.')
+        if parent_id:
+            raise ValueError('Replies cannot contain polls.')
 
     post = {
         'id': uuid4().hex,
@@ -276,6 +314,10 @@ def create_flutter_post(username, message, parent_id=None, image=None, tags=None
         'parent_id': parent_id,
         'image': image,
         'tags': _normalize_flutter_tags(tags),
+        'poll': {
+            'options': normalized_poll,
+            'votes': {}
+        } if normalized_poll else None,
         'likes': [],
         'dislikes': []
     }
@@ -323,6 +365,22 @@ def react_to_flutter_post(username, post_id, reaction):
     _write_flutter_store(store)
     if username != post['username']:
         _add_flutter_notification(post['username'], username, reaction, post_id)
+    return post
+
+def vote_flutter_poll(username, post_id, option_index) -> dict:
+    store = _flutter_store()
+    post = next((item for item in store['posts'] if item['id'] == post_id), None)
+    if not post or not post.get('poll'):
+        raise ValueError('Poll not found.')
+    try:
+        option_index = int(option_index)
+    except (TypeError, ValueError):
+        raise ValueError('Invalid poll choice.')
+    poll = post['poll']
+    if option_index < 0 or option_index >= len(poll['options']):
+        raise ValueError('Invalid poll choice.')
+    poll.setdefault('votes', {})[username] = option_index
+    _write_flutter_store(store)
     return post
 
 def get_contacts(username):
