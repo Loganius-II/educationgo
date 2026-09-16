@@ -29,16 +29,21 @@ app.secret_key = 'logoutt'
 socketio = SocketIO(app)
 sid = {}
 active_sessions = {}
-
+csrf = CSRFProtect(app)
 def broadcast_active_users():
     active_users = {username for username in active_sessions.values() if username}
     socketio.emit('active_users', {'count': len(active_users)})
 
 # setting up with stripe
+# LIVE
 stripe.api_key = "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"
 PUBLISHABLE_KEY = "pk_live_51RCNi7HXVbp8IpSe5jMuRqQMTWczFaD8Jo6JD7nw5zKHdYxfHCNcxt09R0US6FOaSA6VwiyptZ2tzjUeWScCuqDm00A0yBQ3uV"
-ENDPOINT_SECRET = "whsec_H23uEY0KO6csPYio3nE3wwdbATGnJhYo"
+ENDPOINT_SECRET = "whsec_6x6VuxurRrm02gJnkyUN5QOkXLOaItOh"
 
+# TEST
+#PUBLISHABLE_KEY = "pk_test_51RCNi7HXVbp8IpSeqmkPVDm4LxW6jbxQTSBWiX1fcJFOJRXjuUT4urLRd20WTj6EXygRMh54lrZPItSM2v81bAKP00wxjSgW0d"
+#stripe.api_key = "sk_test_51RCNi7HXVbp8IpSewh8R4C1zFzIi6FhO8pe5c8MybHNFDtmlKeM2b8yLL62zowTt4wcABfgtkzOq8gLKCJoeKu4d00UNg5njm7"
+#ENDPOINT_SECRET = "whsec_QgxH89SdEFBbj2YjoCLkYVxaZUL02Q3y"
 # global app variables ---
 announcements =""
 FLUTTER_UPLOAD_DIRECTORY = os.path.join(app.root_path, 'static', 'flutter_uploads')
@@ -47,6 +52,53 @@ FLUTTER_MAX_IMAGE_BYTES = 8 * 1024 * 1024
 os.makedirs(FLUTTER_UPLOAD_DIRECTORY, exist_ok=True)
 
 # ------
+
+# payment and acct activation
+@app.route('/checkout/<user_id>')
+def create_checkout(user_id):
+    # Base payment link from your Stripe Dashboard
+    base_link = "https://buy.stripe.com/fZu9ATbCAdqT6Qdea3dby04"
+    #base_link = "https://buy.stripe.com/test_6oU9AT9usaeHeiFea3dby01"
+    # Attach the user's ID so you can identify them in the webhook
+    payment_url = f"{base_link}?client_reference_id={user_id}"
+
+    return redirect(payment_url)
+
+@csrf.exempt
+@app.route('/webhook', methods=['POST'])
+def stripe_webhook():
+    payload = request.get_data(as_text=True)
+    sig_header = request.headers.get('Stripe-Signature')
+
+    try:
+        event = stripe.Webhook.construct_event(
+            payload, sig_header, ENDPOINT_SECRET
+        )
+    except ValueError as e:
+        # Invalid payload
+        return jsonify({'error': 'Invalid payload'}), 400
+    except stripe.error.SignatureVerificationError as e:
+        # Invalid signature
+        return jsonify({'error': 'Invalid signature'}), 400
+
+    # Handle the successful checkout event
+    if event['type'] == 'checkout.session.completed':
+        stripe_session = event['data']['object']
+
+        # Retrieve the client_reference_id passed in Step 1
+        user_id = stripe_session.get('client_reference_id')
+        #session.get('amount_total')
+
+        # Carry out your post-payment business logic here
+        fulfill_order(user_id)
+
+    return jsonify({'status': 'success'}), 200
+
+def fulfill_order(user_id):
+    for user in data.users:
+        if user == user_id:
+            data.users[user_id]['verified'] = True
+            data.write()
 
 def get_static_activities():
     activities = []
@@ -102,7 +154,7 @@ def poll_counts(post):
             counts[option] += 1
     return counts
 
-csrf = CSRFProtect(app)
+
 
 class LogForm(FlaskForm):
     username = StringField('username', validators=[DataRequired()])
@@ -159,13 +211,16 @@ class SettingsForm(FlaskForm):
 @app.route('/')
 def root():
 
-    try:
-        if session['username']:
-            return redirect(url_for('home', username=session.get('username'), announcements=announcements))
-            #return render_template('home.html', username=session.get('username'), announcements=announcements)
-    except:
-         #return redirect(url_for('login'))
-         return render_template('edu.html')
+
+    if session.get('username') and data.users[session['username']].get('verified'):
+        return redirect(url_for('home', username=session.get('username'), announcements=announcements))
+        #return render_template('home.html', username=session.get('username'), announcements=announcements)
+
+    elif session.get('username'):
+        return redirect(url_for('create_checkout', user_id=session.get('username')))
+
+    else:
+        return render_template('edu.html')
 
 @app.route("/checkout")
 def checkout():
@@ -343,7 +398,7 @@ def lg():
             session['username'] = username
             session['contacts'] = data.get_contacts(username)
             if username != 'admin':
-                return redirect(url_for('home', username=username, announcements=announcements))
+                return redirect(url_for('root'))
             else:
                 form = AdminForm()
                 return redirect(url_for('admin'))
@@ -898,7 +953,7 @@ def search():
 
 
 # webhooks
-@app.route('/webhook', methods=['POST'])
+'''@app.route('/webhook', methods=['POST'])
 @csrf.exempt
 def webhook():
 
@@ -929,7 +984,7 @@ def webhook():
 
         mail.send_email(customer_email, "EducationGo! Plus Subscription Problem", "Purchase Successful! However we did not find an account associated with this email. Please try opening a feedback request titled \"subscription\" and provide any possible emails associated with your account and we will activate the subscription as soon as possible!\r\rThanks!\rEducationGo! Support", 'noreply')
         mail.send_notification('A customer subscribed!', '1loganmcd@gmail.com', "CUSTOMER SUBSCRIPTION")
-
+'''
 @app.after_request
 def add_headers(response):
     response.headers["Content-Security-Policy"] = \
