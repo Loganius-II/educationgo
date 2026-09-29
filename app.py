@@ -57,7 +57,7 @@ os.makedirs(FLUTTER_UPLOAD_DIRECTORY, exist_ok=True)
 @app.route('/checkout/<user_id>')
 def create_checkout(user_id):
     # Base payment link from your Stripe Dashboard
-    base_link = "https://buy.stripe.com/fZu9ATbCAdqT6Qdea3dby04"
+    base_link = "https://buy.stripe.com/00w28r7mk86z4I59TNdby05"
     #base_link = "https://buy.stripe.com/test_6oU9AT9usaeHeiFea3dby01"
     # Attach the user's ID so you can identify them in the webhook
     payment_url = f"{base_link}?client_reference_id={user_id}"

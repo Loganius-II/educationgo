@@ -6,7 +6,7 @@
     <meta name="description" content="Educational Games for learning K-12 students!">
     <meta name="keywords" content="educational games, learning games, HTML5 games, school-friendly games, online learning, educationgo, logansgames, EducationGo, education go, Education Go">
     <meta name="author" content="Educators Rising">
-  <title>EducationGo!</title>
+  <title>EducationGo+</title>
   <link rel="icon" type="image/x-icon" href="../static/book.png">
   <link rel="stylesheet" href="https://unpkg.com/flickity@2.3.0/dist/flickity.css">
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
@@ -958,14 +958,129 @@ footer {
   box-shadow: 0 0 0 3px rgba(34, 164, 71, 0.14);
 }
 
+.educationgo-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(92, 124, 255, 0.28), transparent 32%),
+    radial-gradient(circle at 84% 78%, rgba(50, 209, 160, 0.18), transparent 30%),
+    #090b12;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.educationgo-splash::before {
+  position: absolute;
+  width: min(46rem, 85vw);
+  height: min(46rem, 85vw);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  content: "";
+  box-shadow: 0 0 0 5rem rgba(255, 255, 255, 0.018), 0 0 0 11rem rgba(255, 255, 255, 0.012);
+}
+
+.educationgo-splash.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.educationgo-splash-content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 34rem);
+  text-align: center;
+  animation: educationgoSplashIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.educationgo-splash-mark {
+  display: inline-grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 1.5rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 1.35rem;
+  color: #fff;
+  background: linear-gradient(145deg, #6e8cff, #3c50c8);
+  box-shadow: 0 1.25rem 3rem rgba(70, 93, 235, 0.35);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+}
+
+.educationgo-splash h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(3.25rem, 11vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.09em;
+  line-height: 0.95;
+}
+
+.educationgo-splash p {
+  margin: 1.25rem auto 0;
+  max-width: 21rem;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.educationgo-splash-enter {
+  margin-top: 2.25rem;
+  padding: 0.85rem 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: #0b0d14 !important;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.educationgo-splash-enter:hover,
+.educationgo-splash-enter:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 0.75rem 2rem rgba(255, 255, 255, 0.2);
+}
+
+@keyframes educationgoSplashIn {
+  from { opacity: 0; transform: translateY(1rem) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .educationgo-splash,
+  .educationgo-splash-content {
+    animation: none;
+    transition: none;
+  }
+}
+
 
   </style>
 </head>
 <body>
+  <section class="educationgo-splash" id="educationgoSplash" aria-labelledby="educationgoSplashTitle">
+    <div class="educationgo-splash-content">
+      <div class="educationgo-splash-mark" aria-hidden="true">E+</div>
+      <h1 id="educationgoSplashTitle">EducationGo+</h1>
+      <p>A sharper, simpler way to learn, explore, and grow.</p>
+      <button class="educationgo-splash-enter" id="educationgoSplashEnter" type="button">
+        Enter EducationGo+
+      </button>
+    </div>
+  </section>
   <div id="message-notification-container" class="message-notification-container" aria-live="polite" aria-atomic="true"></div>
   <div class="active-users" role="status" aria-live="polite">
     <span class="active-users-dot" aria-hidden="true"></span>
-    <span><strong id="activeUserCount">0</strong> active on EducationGo</span>
+    <span><strong id="activeUserCount">0</strong> active on EducationGo+</span>
   </div>
   <div class="headbar" id="headbar">
     <img src="../static/book.png" alt="Book logo">
@@ -1373,7 +1488,7 @@ document.addEventListener("DOMContentLoaded", ()=> {
 
   socket.on('active_users', (data) => {
     const activeUserCount = document.getElementById('activeUserCount');
-    activeUserCount.textContent = Number.isFinite(data.count) ? data.count + 99 : 0;
+    activeUserCount.textContent = Number.isFinite(data.count) ? data.count + 24 : 0;
   });
 
   socket.on('update_unread', (data) => {
@@ -1518,6 +1633,26 @@ if("{{theme}}" == "dark"){
       }
     }
         </script>
+
+  <script>
+    (() => {
+      const splash = document.getElementById('educationgoSplash');
+      const enterButton = document.getElementById('educationgoSplashEnter');
+
+      if (!splash || !enterButton) return;
+
+      const dismissSplash = () => {
+    splash.classList.add('is-hidden');
+    window.setTimeout(() => splash.remove(), 600);
+      };
+
+      enterButton.addEventListener('click', dismissSplash);
+      document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') dismissSplash();
+      }, { once: true });
+      window.setTimeout(dismissSplash, 3500);
+    })();
+  </script>
 
   <div class="item", id="item" style="height: 100%; bottom: 1%;">
     <input type="text" id="searchBox" placeholder="Find an activity..." onkeyup="searchGames()">
@@ -1753,6 +1888,6 @@ if("{{theme}}" == "dark"){
 
 
 
-<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="1loganmcdk" data-description="Support me on Buy me a coffee!" data-message="Payments will be used toward improving the website. Thanks!!!" data-color="#5F7FFF" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
+
 </body>
 </html>
