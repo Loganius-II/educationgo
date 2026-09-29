@@ -23,6 +23,18 @@
       .ios-section {
         border-radius: 32px;
       }
+      .premium-gradient {
+        background: linear-gradient(135deg, #f5d98d 0%, #f7c66d 18%, #7c5cff 100%);
+      }
+      .premium-button {
+        background: linear-gradient(135deg, #f5d98d 0%, #f7c66d 18%, #bb8b26 100%);
+        box-shadow: 0 14px 32px rgba(183, 128, 24, 0.35);
+      }
+      .premium-pill {
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.18);
+        backdrop-filter: blur(10px);
+      }
     </style>
   </head>
 
@@ -33,7 +45,7 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between py-4 px-6">
         <div class="flex items-center space-x-3">
           <img src="../static/book.png" class="w-10 rounded-xl shadow-sm" alt="">
-          <span class="text-2xl font-semibold tracking-tight text-black">Education Go!</span>
+          <span class="text-2xl font-semibold tracking-tight text-black">EducationGo+</span>
         </div>
         <div class="space-x-2">
           <a href="/login" class="px-4 py-2 rounded-xl border border-[#0A84FF] text-[#0A84FF] hover:bg-[#0A84FF] hover:text-white transition">
@@ -47,23 +59,37 @@
     </header>
 
     <!-- HERO — Apple.com style -->
-    <section class="relative min-h-[70vh] flex items-center justify-center">
+    <section class="relative min-h-[75vh] flex items-center justify-center overflow-hidden">
       <img src="https://llamapress-ai-image-uploads.s3.us-west-2.amazonaws.com/business-person-typing-on-laptop-landscape-dimensions.jpg"
            class="absolute inset-0 w-full h-full object-cover grayscale opacity-90" />
 
-      <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/60 to-black/85"></div>
 
-      <div class="relative text-center text-white px-4">
-        <h1 class="text-5xl md:text-7xl font-bold tracking-tight drop-shadow-md">
+      <div class="relative text-center text-white px-4 max-w-6xl mx-auto">
+        <div class="inline-flex items-center gap-2 premium-pill rounded-full px-4 py-2 text-sm font-medium tracking-[0.12em] uppercase text-white/90 mb-6">
+          Premium Learning Community
+        </div>
+
+        <h1 class="text-5xl md:text-7xl font-bold tracking-[-0.06em] drop-shadow-md leading-none">
           Empower Your Future
         </h1>
-        <p class="text-xl text-gray-200 mt-4 max-w-2xl mx-auto">
-          Learn anytime. Advance your skills. Discover new possibilities.
+
+        <p class="mt-6 text-2xl md:text-4xl font-semibold leading-tight max-w-5xl mx-auto text-white drop-shadow-md">
+          Join 6000+ other EducationGo+ Users for a premium experience (Including Fluttr) at the price of a coffee
         </p>
 
-        <a href="/register" class="mt-8 inline-block bg-white/90 text-black px-6 py-3 rounded-2xl text-lg font-semibold hover:bg-white transition shadow-lg">
-          Start Learning
-        </a>
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 text-base text-white/90">
+          <span class="rounded-full border border-white/20 bg-white/10 px-4 py-2">Trusted by 6,000+ learners</span>
+          <span class="rounded-full border border-white/20 bg-white/10 px-4 py-2">Access to Fluttr included</span>
+          <span class="rounded-full border border-white/20 bg-white/10 px-4 py-2">One Time Purchase</span>
+        </div>
+
+        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="/register" class="premium-button inline-block text-black px-8 py-4 rounded-2xl text-lg font-semibold hover:scale-[1.02] transition transform shadow-lg">
+            Join the Premium Experience
+          </a>
+
+        </div>
       </div>
     </section>
 
@@ -72,7 +98,7 @@
       <div class="glass ios-section p-10 shadow-xl">
         <h2 class="text-3xl font-bold text-[#0A84FF] text-center mb-4">Our Mission</h2>
         <p class="text-lg text-gray-700 text-center max-w-3xl mx-auto leading-relaxed">
-          Education Go! is dedicated to making high-quality learning accessible to everyone.
+          EducationGo+ is dedicated to making high-quality learning accessible to everyone.
           Whether you're exploring academic subjects or building new skills, our platform is designed to support learners at every level.
         </p>
       </div>

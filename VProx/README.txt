@@ -1,0 +1,1 @@
+The goal of VProx is to create a new algorithm for proxying sites. It would use a VM or number of VMs running concurrently to load web content in a separate environment. This will either display screen realestate or find a way to keep it headless in a sense. 
