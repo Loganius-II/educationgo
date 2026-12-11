@@ -17,6 +17,9 @@
 
 EducationGo began as a personal project during my 8th-grade year and grew over roughly four years into a site used by **more than 10,000 people worldwide**. It brought together hundreds of browser games and a collection of features that made it much more than a game directory.
 
+## Background
+It was a product of my boredom with school and the extensive blocking of game websites. I realized that buzzwords for games and other game related content was detected by webcrawlers that reported to blocking services. I tricked them by using educational and learning buzzwords. I was able to test and see that they had infact scanned and catagorized my website as educational learning. Through word of mouth and a couple of posts, EducationGo became a global fame, reaching students from Canada to the USA and even overseas in Europe.
+
 ## 🚀 Features
 
 - 🎮 **Hundreds of browser games** in one place
