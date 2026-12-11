@@ -7,15 +7,14 @@ def send_email(recipient, subject, text, from_name='support'):
 	'''
 	return requests.post(
   		"https://api.mailgun.net/v3/mg.educationgo.org/messages",
-  		auth=("api", '4040cbc4a80c1a03cbebf769869aff4f-08c79601-a980f525'),
-  		data={"from": f"EducationGo <{from_name}@educationgo.org>",
+  		auth=("api", 'XXXXXXXXXXXXXXXXXX'),
+  		data={"from": f"EducationGo <{from_name}@XXXXXXX>",
 			"to": recipient,
   			"subject": subject,
   			"text": text})
 
-EMAIL_USER = "reminder.notification.bot@gmail.com"
-EMAIL_PASSWORD = "epcb ujuu mrst gybh"
-
+EMAIL_USER = "XXXXXXXXXXXXXXXXXXXXXX"
+EMAIL_PASSWORD = XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 import smtplib
 from email.message import EmailMessage
 
@@ -23,7 +22,7 @@ def send_notification( m, email, subj = 'New Text'):
     msg = EmailMessage()
     msg.set_content(m)
 
-    msg['From'] = 'EducationGo <reminder.notification.bot@gmail.com>' # 'email@address.com'
+    msg['From'] = 'XXXXXXXXXXXXXXXXXXXXXXX' # 'email@address.com'
     msg['To'] = email
     msg['Subject'] = subj
 
