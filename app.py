@@ -953,7 +953,7 @@ def search():
 
 
 # webhooks
-'''@app.route('/webhook', methods=['POST'])
+@app.route('/webhook', methods=['POST'])
 @csrf.exempt
 def webhook():
 
@@ -984,11 +984,11 @@ def webhook():
 
         mail.send_email(customer_email, "EducationGo! Plus Subscription Problem", "Purchase Successful! However we did not find an account associated with this email. Please try opening a feedback request titled \"subscription\" and provide any possible emails associated with your account and we will activate the subscription as soon as possible!\r\rThanks!\rEducationGo! Support", 'noreply')
         mail.send_notification('A customer subscribed!', '1loganmcd@gmail.com', "CUSTOMER SUBSCRIPTION")
-'''
+
 @app.after_request
 def add_headers(response):
     response.headers["Content-Security-Policy"] = \
-        "frame-ancestors 'self' https://edu.educationgo.org"
+        "frame-ancestors 'self' https://public.education-go.org"
     return response
 
 
