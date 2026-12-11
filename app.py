@@ -25,7 +25,7 @@ from markupsafe import Markup, escape
 
 app = Flask(__name__)
 CORS(app, supports_credentials=True)
-app.secret_key = 'logoutt'
+app.secret_key = zxxxxxxxxxxxx
 socketio = SocketIO(app)
 sid = {}
 active_sessions = {}
@@ -36,14 +36,12 @@ def broadcast_active_users():
 
 # setting up with stripe
 # LIVE
-stripe.api_key = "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"
-PUBLISHABLE_KEY = "pk_live_51RCNi7HXVbp8IpSe5jMuRqQMTWczFaD8Jo6JD7nw5zKHdYxfHCNcxt09R0US6FOaSA6VwiyptZ2tzjUeWScCuqDm00A0yBQ3uV"
-ENDPOINT_SECRET = "whsec_6x6VuxurRrm02gJnkyUN5QOkXLOaItOh"
+stripe.api_key = XXXXXXXXXXXXXXXXXXXXXXXX
+PUBLISHABLE_KEY = XXXXXXXXXXXXXXXXXXXXXXXXX
+ENDPOINT_SECRET = XXXXXXXXXXXXXXXXXXXXXX
 
 # TEST
-#PUBLISHABLE_KEY = "pk_test_51RCNi7HXVbp8IpSeqmkPVDm4LxW6jbxQTSBWiX1fcJFOJRXjuUT4urLRd20WTj6EXygRMh54lrZPItSM2v81bAKP00wxjSgW0d"
-#stripe.api_key = "sk_test_51RCNi7HXVbp8IpSewh8R4C1zFzIi6FhO8pe5c8MybHNFDtmlKeM2b8yLL62zowTt4wcABfgtkzOq8gLKCJoeKu4d00UNg5njm7"
-#ENDPOINT_SECRET = "whsec_QgxH89SdEFBbj2YjoCLkYVxaZUL02Q3y"
+
 # global app variables ---
 announcements =""
 FLUTTER_UPLOAD_DIRECTORY = os.path.join(app.root_path, 'static', 'flutter_uploads')
@@ -938,10 +936,7 @@ def update_settings():
     return redirect(url_for('root'))
 
 
-# reverse proxy ---
-'''@app.route('/testp')
-def testp():
-    return render_template("test.html")'''
+
 
 @app.route('/search')
 def search():
@@ -983,7 +978,7 @@ def webhook():
                 return 'ok', 200
 
         mail.send_email(customer_email, "EducationGo! Plus Subscription Problem", "Purchase Successful! However we did not find an account associated with this email. Please try opening a feedback request titled \"subscription\" and provide any possible emails associated with your account and we will activate the subscription as soon as possible!\r\rThanks!\rEducationGo! Support", 'noreply')
-        mail.send_notification('A customer subscribed!', '1loganmcd@gmail.com', "CUSTOMER SUBSCRIPTION")
+        mail.send_notification('A customer subscribed!', 'XXXXXXXXXXXX', "CUSTOMER SUBSCRIPTION")
 
 @app.after_request
 def add_headers(response):
